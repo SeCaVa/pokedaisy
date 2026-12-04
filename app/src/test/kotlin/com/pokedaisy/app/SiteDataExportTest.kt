@@ -12,6 +12,7 @@ import com.pokedaisy.app.companion.data.BoundlessBlack2
 import com.pokedaisy.app.companion.data.TelemetrySampler
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Ignore
 import org.junit.Test
 import java.io.File
 
@@ -233,6 +234,7 @@ class SiteDataExportTest {
         assertEquals(TelemetrySampler.HACK_GAME_CODES, hackCodeBases.keys)
     }
 
+    @Ignore("fork de SeCaVa: sin web ni tabla de juegos en el README")
     @Test
     fun `website compat json is up to date`() {
         val json = generate()
