@@ -104,7 +104,7 @@ jobs:
     name: Shared code for iOS
     # PRs and pushes only: the Release and Nightly workflows call this file too (workflow_call, where github.workflow
     # is the caller's), and an advisory job mustn't hold back a signed release.
-    if: github.workflow == 'CI'
+    if: false  # fork de SeCaVa: solo Android para Boundless en castellano
     runs-on: macos-15
     timeout-minutes: 60
     steps:
@@ -151,7 +151,7 @@ jobs:
     name: iPad app (simulator build)
     # PRs and pushes only: the Release and Nightly workflows call this file too (workflow_call, where github.workflow
     # is the caller's), and an advisory job mustn't hold back a signed release.
-    if: github.workflow == 'CI'
+    if: false  # fork de SeCaVa: solo Android para Boundless en castellano
     runs-on: macos-15
     timeout-minutes: 60
     steps:
@@ -186,6 +186,7 @@ jobs:
           CODE_SIGNING_ALLOWED=NO build
 
   ui-preview:
+    if: false  # fork de SeCaVa: solo Android para Boundless en castellano
     name: UI preview + stress
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -219,6 +220,7 @@ jobs:
   # The emulator core's plain C API (shared/src/commonMain/cpp/pk_api.h) built off Android, as the iPad app builds it, and run
   # on linux/make_diagnostic.py's ROMs: a JNI dependency or an Android-only call in it fails here.
   core-api:
+    if: false  # fork de SeCaVa: solo Android para Boundless en castellano
     name: Core C API (host)
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -247,6 +249,7 @@ jobs:
       - run: make gen-check
 
   docs:
+    if: false  # fork de SeCaVa: solo Android para Boundless en castellano
     name: Docs
     runs-on: ubuntu-latest
     timeout-minutes: 15
