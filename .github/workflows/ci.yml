@@ -76,10 +76,10 @@ jobs:
       # ROM-backed tests skip here (no ROMs in CI - they run on the release runner);
       # fixtures, guards, Paparazzi renders and everything else run.
       - name: Unit tests
-        run: ./gradlew :app:testDebugUnitTest :shared:testDebugUnitTest :shared-ui:testDebugUnitTest --stacktrace
+        run: ./gradlew :app:testDebugUnitTest :shared:testDebugUnitTest :shared-ui:testDebugUnitTest -Ppokedaisy.n3ds=false --stacktrace
 
       - name: Debug APK (Kotlin + the native mGBA / rcheevos build)
-        run: ./gradlew :app:assembleDebug --stacktrace
+        run: ./gradlew :app:assembleDebug -Ppokedaisy.n3ds=false --stacktrace  # fork: sin juegos de 3DS
 
       - name: Debug APK artifact (fork)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
