@@ -10,9 +10,9 @@
 # Setup (secrets, variables, the runner, branch protection): docs/RELEASING.md.
 name: Release
 
+# Fork de SeCaVa: las etiquetas v* las publica release-secava.yml; esta solo se lanza a mano.
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
 
 concurrency:
   group: release-${{ github.ref }}
