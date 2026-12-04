@@ -492,8 +492,8 @@ class BoundlessBlack2Test {
         assertEquals("ES v0.66", b.version)
         assertEquals(0xADD26 to 0xBCC28, b.chart to b.itcmInArm9)
         assertEquals(0x02208878L, b.dexHeader)
-        // A wrong format or an offset past the ARM9 is no build.
-        arm9[at + 0x10] = 2
+        // An unknown format (1 and 2 are read) or an offset past the ARM9 is no build.
+        arm9[at + 0x10] = 3
         assertNull(BoundlessBlack2.fromDescriptor(arm9, at, 0x1234L))
         arm9[at + 0x10] = 1
         for (k in 0..3) arm9[at + 0x14 + k] = 0x7F
