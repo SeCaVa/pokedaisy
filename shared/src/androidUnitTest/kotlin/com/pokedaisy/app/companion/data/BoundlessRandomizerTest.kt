@@ -16,7 +16,7 @@ class BoundlessRandomizerTest {
     }
 
     private fun vars(options3: Int, options: Int, on: Boolean, seed: Int, options2: Int): ByteArray {
-        val v = intArrayOf(options3, options, if (on) 1 else 0, seed and 0xFFFF, seed ushr 16, 0, options2)
+        val v = intArrayOf(options3, options, if (on) 1 else 0, seed and 0xFFFF, seed ushr 16, 0, options2, 0)
         return ByteArray(v.size * 2) { i -> (v[i / 2] shr ((i and 1) * 8)).toByte() }
     }
 
