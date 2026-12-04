@@ -213,6 +213,8 @@ object DexDetails {
 
     /** Every species' outgoing links, read once per ROM; null if [t] has no table or it doesn't check out. */
     fun evolutions(t: PokedexTables): Map<Int, List<EvoLink>>? {
+        // Boundless Black 2's follow the save's randomizer: Gen4Dex keeps the table while it holds, a new one when it changes
+        if (evoFor == t && t.gen4?.boundless == true && Gen4Dex.evolutions(t.gen4) !== evoTable) evoFor = null
         if (evoFor == t) return evoTable
         synchronized(lock) {
             if (evoFor == t) return evoTable
@@ -527,6 +529,8 @@ object DexDetails {
     fun levelUp(t: PokedexTables, g: GuideTables?, species: Int): List<LevelMove>? {
         if (!hasLearnsets(t, g) || species <= 0) return null
         syncMoves(t, g)
+        // Boundless Black 2's follow the save's randomizer (Gen4Dex keeps them while it holds): never kept here
+        if (t.gen4?.boundless == true) return Gen4Dex.levelUp(t.gen4, species)
         levelUp[species]?.let { return it }
         return runCatching { readLevelUp(t, g, species) }
             .onFailure { Logs.w("learnset $species failed", it) }
@@ -569,6 +573,7 @@ object DexDetails {
     fun teachable(t: PokedexTables, g: GuideTables?, species: Int): List<TeachMove>? {
         if (species <= 0 || t.cartDex && t.gen4 == null && !GbLearnsets.available(t)) return null
         syncMoves(t, g)
+        if (t.gen4?.boundless == true) return Gen4Dex.machines(t.gen4, species)
         teach[species]?.let { return it }
         t.gen4?.let { return Gen4Dex.machines(it, species)?.also { m -> teach[species] = m } }
         if (t.cartDex) return runCatching { GbLearnsets.machines(t, species) }.getOrNull()?.also { m -> teach[species] = m }

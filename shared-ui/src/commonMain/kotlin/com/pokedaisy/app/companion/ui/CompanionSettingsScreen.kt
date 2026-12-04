@@ -1094,11 +1094,17 @@ private fun homeRows(
         },
         // The NUZLOCKE tab and its tracker for this game (Nuzlocke.kt): first encounter per area, fainted = out of the run.
         SettingRow(
-            tk("NUZLOCKE"), if (s.nuzlockeSupported) onOff(s.nuzlocke) else tk("N/A"), setting = SharedSetting.NUZLOCKE, enabled = s.nuzlockeSupported,
+            tk("NUZLOCKE"), when {
+                !s.nuzlockeSupported -> tk("N/A")
+                com.pokedaisy.app.companion.Nuzlocke.gameRun != null -> tk("IN THE GAME")
+                else -> onOff(s.nuzlocke)
+            }, setting = SharedSetting.NUZLOCKE, enabled = s.nuzlockeSupported && com.pokedaisy.app.companion.Nuzlocke.gameRun == null,
             labelBadge = s.nuzlockeBadge ?: NewFeatures.badge(NewFeatures.NUZLOCKE),
-            subtitle = tk("Track a run: one catch per area, a faint is final"),
+            // The game's own Nuzlocke (Boundless Black 2's Spanish translation): the tab shows its run, the tracker stays off.
+            subtitle = if (com.pokedaisy.app.companion.Nuzlocke.gameRun != null) tk("The game's own NUZLOCKE is on: the tab shows its run")
+                else tk("Track a run: one catch per area, a faint is final"),
         ) {
-            if (s.nuzlockeSupported) { s.setNuzlocke(!s.nuzlocke); changed() }
+            if (s.nuzlockeSupported && com.pokedaisy.app.companion.Nuzlocke.gameRun == null) { s.setNuzlocke(!s.nuzlocke); changed() }
         },
         // B held for the player while walking on the field; holding it walks. Never on a bike or in a menu.
         // A game that runs by itself (GAMES_WITH_OWN_AUTO_RUN) shows ON, greyed, and says so: flipping B there would walk.

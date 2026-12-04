@@ -1012,7 +1012,7 @@ fun CompanionScreen(
                         } else if (tab == "HUNT") {
                             HuntScreen(snapshot, slots, restart = settings?.let { s -> { s.restartGame() } })
                         } else if (tab == "NUZLOCKE") {
-                            NuzlockeScreen(snapshot.regionMapSectionId, snapshot.location.mapSecName)
+                            NuzlockeScreen(snapshot.regionMapSectionId, snapshot.location.mapSecName, zone = snapshot.mapNum)
                         } else if (tab == "ACHIEVEMENTS") {
                             AchievementsScreen(achievements, focus = achievementFocus, onFocused = { achievementFocus = null })
                         } else if (tab == "STATES") {

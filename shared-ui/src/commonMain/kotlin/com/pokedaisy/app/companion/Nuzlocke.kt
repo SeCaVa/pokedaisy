@@ -4,6 +4,8 @@ import kotlinx.atomicfu.locks.synchronized
 import kotlinx.atomicfu.locks.SynchronizedObject
 import androidx.compose.runtime.mutableStateOf
 import com.pokedaisy.app.Prefs
+import com.pokedaisy.app.companion.data.BoundlessNuzlocke
+import com.pokedaisy.app.companion.data.BoundlessRandomizer
 import com.pokedaisy.app.companion.data.GameKind
 import com.pokedaisy.app.companion.data.NuzlockeEvent
 import com.pokedaisy.app.companion.data.NuzlockeOutcome
@@ -26,6 +28,7 @@ import com.pokedaisy.app.companion.i18n.tr
 object Nuzlocke {
     private val onState = mutableStateOf(false)
     private val runState = mutableStateOf(NuzlockeRun())
+    private val gameRunState = mutableStateOf<BoundlessNuzlocke.State?>(null)
     private val tracker = NuzlockeTracker()
     private var saveOn: (Boolean) -> Unit = {}
     private var saveRun: (String) -> Unit = {}
@@ -34,7 +37,12 @@ object Nuzlocke {
     private var generation = 0
     const val NOTICE_MILLIS = 3500L
 
-    val on: Boolean get() = onState.value
+    /** The tracker: off while the game runs a Nuzlocke of its own ([gameRun]). */
+    val on: Boolean get() = onState.value && gameRunState.value == null
+
+    /** The game's own Nuzlocke, while it's on (Boundless Black 2's Spanish translation, [BoundlessNuzlocke]): the tab
+     * shows its run and the tracker stays off, so there aren't two runs at once. */
+    val gameRun: BoundlessNuzlocke.State? get() = gameRunState.value
     val run: NuzlockeRun get() = runState.value
 
     /**
@@ -62,6 +70,10 @@ object Nuzlocke {
     }
 
     private fun load(on: Boolean, stored: String?, saveOn: (Boolean) -> Unit, saveRun: (String) -> Unit) {
+        // Another game (or none): the last one's own Nuzlocke and randomizer don't carry over.
+        BoundlessNuzlocke.reset()
+        BoundlessRandomizer.reset()
+        gameRunState.value = null
         this.saveOn = saveOn
         this.saveRun = saveRun
         val r = NuzlockeRun.decode(stored)
@@ -71,6 +83,7 @@ object Nuzlocke {
     }
 
     fun setOn(v: Boolean) {
+        if (gameRunState.value != null) return
         synchronized(lock) {
             onState.value = v
             saveOn(v)
@@ -84,7 +97,8 @@ object Nuzlocke {
      * game screen come back, worded (none with WARNINGS off, or NUZLOCKE off).
      */
     fun onSample(game: Int, s: SnapshotView): List<String> = synchronized(lock) {
-        if (game != generation || !onState.value || !s.connected || s.unsupported || !supports(s.game)) return@synchronized emptyList()
+        if (game == generation && gameRunState.value != BoundlessNuzlocke.state) gameRunState.value = BoundlessNuzlocke.state
+        if (game != generation || !on || !s.connected || s.unsupported || !supports(s.game)) return@synchronized emptyList()
         val before = tracker.run
         val events = tracker.feed(NuzlockeSample.of(s))
         if (tracker.run != before) store(tracker.run)
@@ -117,8 +131,9 @@ object Nuzlocke {
     }
 
     /** Screenshot tests and ui-preview: [r] shown, on, stored nowhere. */
-    fun preview(r: NuzlockeRun): Int = synchronized(lock) {
+    fun preview(r: NuzlockeRun, game: BoundlessNuzlocke.State? = null): Int = synchronized(lock) {
         load(true, r.encode(), {}, {})
+        gameRunState.value = game
         ++generation
     }
 

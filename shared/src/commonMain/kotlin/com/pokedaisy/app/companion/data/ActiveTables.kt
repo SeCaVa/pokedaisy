@@ -595,7 +595,7 @@ val activeItemNames: Map<Int, String> get() = localText?.items ?: when {
 val activeSpeciesTypeData: Map<Int, SpeciesTypes> get() = when {
     pmd -> if (pmdSky) speciesTypeDataPmdSky else if (pmdTd) speciesTypeDataPmdTd else speciesTypeDataPmdRed
     mercury -> runningFireRedHack?.types.orEmpty()
-    redux -> b2Hack?.speciesTypes ?: speciesTypesBlack
+    redux -> b2Hack?.speciesTypes?.let { if (boundless) BoundlessRandomizer.speciesTypes(it) else it } ?: speciesTypesBlack
     black -> speciesTypesBlack
     origin -> OriginHeartGold.data?.speciesTypes ?: speciesTypesPlatinum
     heartfelt -> HeartfeltGold.data?.speciesTypes ?: speciesTypesPlatinum

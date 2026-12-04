@@ -253,6 +253,14 @@ fun gen5Type(t: Int): Int = when {
     else -> t
 }
 
+/** [gen5Type] back: the app's type id to Gen 5's (0 .. 17), or null for one Gen 5 has none of. */
+fun gen5TypeId(t: Int): Int? = when {
+    t == 9 -> 17
+    t in 10..17 -> t - 1
+    t in 0..8 -> t
+    else -> null
+}
+
 /** The save image in main RAM, or -1 before the game has loaded one (boot, the title screen). */
 fun gen5Image(r: (Long, Int) -> ByteArray, cfg: Gen5Config): Long {
     val sc = u32(r(cfg.saveControlPtr, 4), 0)
@@ -454,6 +462,18 @@ private fun readGen5Battle(r: MemoryReader, b: Gen5Battle, maxSpecies: Int): Gen
 fun readGen5Telemetry(r: MemoryReader, cfg: Gen5Config): Telemetry {
     val img = gen5Image({ a, n -> r.readCoreMemory(a, n) }, cfg)
     if (img < 0) return emptyGen5Telemetry()
+    // Boundless (SeCaVa's translation): the randomizer's options and seed, which the tables the companion shows follow.
+    // And its Nuzlocke (the game's own, [BoundlessNuzlocke]), which the NUZLOCKE tab shows while it's on.
+    if (cfg.isBoundless) {
+        val vars = r.readCoreMemory(img + cfg.varsFlagsOff + 2 * (BoundlessRandomizer.FIRST_VAR - 0x4000), BoundlessRandomizer.VAR_COUNT * 2)
+        BoundlessRandomizer.update(vars)
+        val k = 2 * (BoundlessNuzlocke.OPTIONS_VAR - BoundlessRandomizer.FIRST_VAR)
+        BoundlessNuzlocke.update(
+            vars.takeIf { it.size >= k + 2 }?.let { u16(it, k) },
+            { BoundlessBlack2.data?.build?.let { r.readCoreMemory(it.nuzlockeZones, BoundlessNuzlocke.ZONE_BYTES) } },
+            { cfg.placeName(it) },
+        )
+    }
     val partyHead = r.readCoreMemory(img + cfg.partyOff, 8)
     val count = u32(partyHead, 4).toInt().takeIf { it in 0..PARTY_SIZE } ?: 0
     // Read twice, a slot counting only when both agree (the game decrypts a Pokémon in place while it looks at it).

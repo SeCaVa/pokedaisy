@@ -55,5 +55,11 @@ Anything the tracker got wrong, you can put right:
 >
 > Emerald Rogue shows `N/A` too, on purpose. It's a roguelike: every run takes you through the same areas again, so "one catch per area" can't work there.
 
+## A game with its own Nuzlocke
+
+The Spanish translation of Boundless Black 2 has a Nuzlocke of its own, which you turn on in the game's menu. That one changes the game: in a zone you've used up, a ball comes back to you, a species you've already caught can't be caught (and doesn't use up the zone), a shiny can always be caught, fainted Pokémon go to the PC's last box, and, if you pick it, your Pokémon stop gaining experience at a level cap set by your badges.
+
+While it's on, the companion doesn't keep a run of its own, so there aren't two runs at once: `NUZLOCKE` in `SETTINGS` shows `IN THE GAME`, and the `NUZLOCKE` tab shows the game's run as your save has it. `HERE` tells you whether the zone you're in is used up, `USED ZONES` lists the places you've used, and `THE GAME'S RULES` the rules above. Turn the game's Nuzlocke off in its menu and the companion's tracker is back as you left it.
+
 > [!TIP]
 > Other common house rules, like giving every catch a nickname or not using items in battle, are up to you. The tracker only follows encounters and faints.

@@ -2729,6 +2729,22 @@ fun main(args: Array<String>) {
             }
             seeded
         }),
+        // The game's own Nuzlocke (Boundless Black 2's Spanish translation): its run, read only.
+        Shot("$g-nuzlocke-game", bw, bh, bd, {
+            val game = com.pokedaisy.app.companion.data.BoundlessNuzlocke.State(
+                levelCap = true, zones = setOf(1, 2, 3, 7),
+                names = mapOf(1 to "ROUTE 1", 2 to "ROUTE 2", 3 to "ROUTE 2", 7 to "VIRIDIAN FOREST"),
+            )
+            val content = companion("NUZLOCKE")()
+            val seeded: @Composable () -> Unit = {
+                DisposableEffect(Unit) {
+                    val g = com.pokedaisy.app.companion.Nuzlocke.preview(com.pokedaisy.app.companion.data.NuzlockeRun(), game)
+                    onDispose { com.pokedaisy.app.companion.Nuzlocke.close(g) }
+                }
+                content()
+            }
+            seeded
+        }),
         // SHINY HUNT (behind its flag): no hunt yet, then one under way with a phase and earlier hunts.
         Shot("$g-hunt-none", bw, bh, bd, companion("HUNT")),
         Shot("$g-hunt", bw, bh, bd, { huntPreview(companion("HUNT")()) }),

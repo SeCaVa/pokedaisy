@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.pokedaisy.app.companion.Nuzlocke
+import com.pokedaisy.app.companion.data.BoundlessNuzlocke
 import com.pokedaisy.app.companion.data.NuzlockeEncounter
 import com.pokedaisy.app.companion.data.NuzlockeMon
 import com.pokedaisy.app.companion.data.NuzlockeOutcome
@@ -41,7 +42,11 @@ import com.pokedaisy.app.companion.i18n.tr
  * Pokémon marked dead or brought back.
  */
 @Composable
-internal fun NuzlockeScreen(area: Int, areaName: String, modifier: Modifier = Modifier) {
+internal fun NuzlockeScreen(area: Int, areaName: String, modifier: Modifier = Modifier, zone: Int = -1) {
+    Nuzlocke.gameRun?.let {
+        GameNuzlocke(it, zone, areaName, modifier)
+        return
+    }
     if (!Nuzlocke.on) {
         NuzlockeOff(modifier)
         return
@@ -161,6 +166,42 @@ private fun NuzlockeOff(modifier: Modifier = Modifier) {
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * The tab while the game runs its own Nuzlocke ([Nuzlocke.gameRun]: Boundless Black 2's Spanish translation): its run as
+ * the save has it, read only. HERE (whether [zone] is used up), its USED ZONES and its rules.
+ */
+@Composable
+private fun GameNuzlocke(run: BoundlessNuzlocke.State, zone: Int, areaName: String, modifier: Modifier = Modifier) {
+    val m = rememberGbaTextMetrics()
+    var cursor by rememberSaveable { mutableStateOf(1) }
+    val places = run.places
+    val rows = buildList {
+        add(groupTitle(tk("HERE")))
+        val used = zone in run.zones
+        add(SettingRow(areaName.ifEmpty { "?" }, if (used) tk("USED|zone") else tk("FREE"),
+            subtitle = if (used) tk("No catching here: you've had this zone's encounter") else tk("Your first wild POKéMON here uses up this zone")) {})
+        add(groupTitle(tk("USED ZONES")))
+        if (places.isEmpty()) add(SettingRow(tk("None yet"), null, enabled = false) {})
+        places.forEach { add(SettingRow(it, null) {}) }
+        add(groupTitle(tk("THE GAME'S RULES")))
+        add(SettingRow(tk("ONE PER ZONE"), tk("ON"), subtitle = tk("The first wild POKéMON of each zone uses it up")) {})
+        add(SettingRow(tk("DUPES CLAUSE"), tk("ON"), subtitle = tk("A species you've caught can't be caught, and doesn't use up the zone")) {})
+        add(SettingRow(tk("SHINY CLAUSE"), tk("ON"), subtitle = tk("A shiny can always be caught")) {})
+        add(SettingRow(tk("FAINTED|nuzlocke"), tk("TO THE PC"), subtitle = tk("Fainted POKéMON go to the PC's last box")) {})
+        add(SettingRow(tk("LEVEL CAP|nuzlocke"), if (run.levelCap) tk("ON") else tk("OFF"), subtitle = tk("No experience at the cap for your badges")) {})
+        add(SettingRow(tk("THE GAME'S NUZLOCKE"), null,
+            subtitle = tk("Change it in the game's own menu. The companion's tracker stays off while it's on.")) {})
+    }
+    Column(modifier.fillMaxSize()) {
+        OptionTitleWindow(tk("NUZLOCKE"), m, trailing = tr("{0} ZONES USED", places.size), joined = true)
+        WindowGap(m)
+        OptionListWindow(m, Modifier.fillMaxWidth().weight(1f)) {
+            val at = cursor.coerceIn(0, rows.lastIndex)
+            GroupedRows(rows, m, at, onClick = { i -> cursor = i; rows[i].onClick() }, labelWeight = 0.66f, onFocused = { cursor = it })
         }
     }
 }

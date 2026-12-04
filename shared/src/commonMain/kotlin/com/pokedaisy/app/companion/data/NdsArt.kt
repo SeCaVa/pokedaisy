@@ -99,7 +99,7 @@ object NdsArt {
     /** The Town Map's player marker and cursor frames for a Gen 5 [game] (Black's, or the sequels'). */
     fun gen5Player(game: GameKind?) = if (game.isBw2) BLACK2_PLAYER else BLACK_PLAYER
     fun gen5Cursor(game: GameKind?, frame: Int) = if (game.isBw2) black2Cursor(frame) else blackCursor(frame)
-    private const val VERSION = 11
+    private const val VERSION = 12
     /** The Town Map's art under rom-art/regionmap: the map, each fly location's block sprite and the player's head. */
     const val PLATINUM_MAP = "platinum_sinnoh"
     fun platinumBlock(shape: Int, variant: Int) = "pt_block_${shape}_$variant"
@@ -1061,7 +1061,13 @@ object NdsArt {
         // Its ITCM code under our PC / FLY hook (BoundlessBlack2.ITCM_KEEP_ADDR), put back by the core after each job.
         val itcmAt = build.itcmInArm9 + (b.ITCM_KEEP_ADDR - 0x01FF8000)
         val itcm = if (arm9.size >= itcmAt + b.ITCM_KEEP_LEN) arm9.copyOfRange(itcmAt, itcmAt + b.ITCM_KEEP_LEN) else ByteArray(0)
-        BoundlessBlack2.Data(build, tables, national, newMachines, zonePlaces, townPlaces, townZones, flySpots, itcm)
+        fun part(o: Int, n: Int) = if (o >= 0 && o + n <= arm9.size) arm9.copyOfRange(o, o + n) else null
+        val randomizer = BoundlessRandomizer.Tables(
+            part(build.randomizerClasses, b.RANDOMIZER_CLASSES) ?: ByteArray(0),
+            part(build.randomizerMoves, b.RANDOMIZER_MOVES) ?: ByteArray(0),
+            part(build.randomizerAbilities, b.RANDOMIZER_ABILITIES) ?: ByteArray(0),
+        ).takeIf { it.classes.isNotEmpty() && it.moveOk.isNotEmpty() && it.abilityOk.isNotEmpty() }
+        BoundlessBlack2.Data(build, tables, national, newMachines, zonePlaces, townPlaces, townZones, flySpots, itcm, randomizer)
     }
 
     /**
@@ -1283,10 +1289,14 @@ object NdsArt {
                 } ?: "",
                 (0x28 until 0x38).joinToString("") { b(it).hex(2) },
                 ability(0x1A),
+                "", "",
+                // the ability ids (Boundless's randomizer shuffles them by id: BoundlessRandomizer)
+                "${b(0x18)},${b(0x19)},${b(0x1A)}",
             )
             sb.append(cells.joinToString("\t") { it.replace("\t", " ") }).append('\n')
         }
         write(dir, files.dex, sb.toString().encodeToByteArray())
+        write(dir, files.dex + ".abilities", abilities.joinToString("\n") { it.replace('\n', ' ') }.encodeToByteArray())
         val pics = Narc(file(f, header, "/a/0/0/4") ?: return)
         for (species in dexSpecies) {
             val first = files.frontMember(species)

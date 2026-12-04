@@ -73,6 +73,11 @@ object BoundlessBlack2 {
         /** Where 0x01FF8000 (the ITCM's image) sits in the unpacked ARM9 ([ITCM_KEEP_ADDR]). */
         val itcmInArm9: Int,
         val ramShift: Long,
+        /** The translation's randomizer tables in the ARM9 ([BoundlessRandomizer.Tables]: species classes 543 bytes, the
+         * moves 115 and abilities 32 that may come out), -1 where the build has none. */
+        val randomizerClasses: Int = -1,
+        val randomizerMoves: Int = -1,
+        val randomizerAbilities: Int = -1,
     ) {
         /** "B2DEXEXT" as the game loaded its block: [dexData] - 0x100 ([Gen5ExtraDex]). Another copy 0x80 before the
          * bits is written only by its save code, so it's missing until the player saves in a session (both builds,
@@ -86,6 +91,9 @@ object BoundlessBlack2 {
          * 0x3FFF from 0x0220B3E8 (v1.0's), a bit each, static buffers of its added code (saved in its own blocks).
          * Johto's arrival flags are 15801 on (headless: FLY's job to New Bark Town set 15803, byte 0x0220B51F bit 3).
          */
+        /** The translation's Nuzlocke ([BoundlessNuzlocke]): its used-up zones' bits (its variables 0x51A0 .. 0x51EF,
+         * 0x0220B35C in the translation on hack v1.0.9). */
+        val nuzlockeZones: Long get() = 0x0220B2E8L + ramShift
         val flagBanks: List<Gen5FlagBank> = listOf(
             Gen5FlagBank(0x3000, 0x33FF, 0x0220B680L + ramShift), Gen5FlagBank(0x3400, 0x3FFF, 0x0220B3E8L + ramShift),
         )
@@ -105,12 +113,18 @@ object BoundlessBlack2 {
      * so it is told by its ARM9's CRC32 ([ES_V0_65]).
      */
     val ES_V0_65 = Build("ES v0.65", ES_V0_65_SHA1, 0xFAD03BE6L, chart = 0xADD26, newSpecies = 0xA3E46, itemIconGaps = 0xB07C4,
-        itemIconGapCount = 287, newMachines = 0xB0B52, itcmInArm9 = 0xBCC28, ramShift = 0x74)
+        itemIconGapCount = 287, newMachines = 0xB0B52, itcmInArm9 = 0xBCC28, ramShift = 0x74,
+        randomizerClasses = 0xCBB28, randomizerMoves = 0xCAB98, randomizerAbilities = 0xCAB78)
     val BUILDS = listOf(ES_V0_65)
 
     /** "SeCaVa-PokeDaisy": the descriptor's first 16 bytes, then format 1's fields ([fromDescriptor]). */
     val DESCRIPTOR_MAGIC = "SeCaVa-PokeDaisy".encodeToByteArray()
     const val DESCRIPTOR_SIZE = 0x40
+    /** Format 2's (v0.66 on): 0x20 more bytes, the randomizer's version (1) and tables ([fromDescriptor]). */
+    const val DESCRIPTOR_SIZE_2 = 0x60
+    const val RANDOMIZER_CLASSES = 543
+    const val RANDOMIZER_MOVES = 115
+    const val RANDOMIZER_ABILITIES = 32
     /** The largest ARM9 [buildOf] reads (the translation's is about 0xCC000 bytes). */
     private const val MAX_ARM9 = 0x200000
 
@@ -120,7 +134,8 @@ object BoundlessBlack2 {
      * the translation's version (ASCII). Offsets past the ARM9 or a gap count past the added items' make it null.
      */
     fun fromDescriptor(arm9: ByteArray, at: Int, crc: Long): Build? {
-        if (at < 0 || at + DESCRIPTOR_SIZE > arm9.size || u32le(arm9, at + 0x10) != 1L) return null
+        val format = if (at >= 0 && at + DESCRIPTOR_SIZE <= arm9.size) u32le(arm9, at + 0x10) else 0L
+        if (format != 1L && (format != 2L || at + DESCRIPTOR_SIZE_2 > arm9.size)) return null
         val f = IntArray(7) { u32le(arm9, at + 0x14 + it * 4).toInt() }
         val (chart, species, gaps, gapCount, machines) = f
         val itcm = f[5]
@@ -131,8 +146,14 @@ object BoundlessBlack2 {
             !inArm9(machines, NEW_MACHINE_COUNT * 6) || !inArm9(itcm + (ITCM_KEEP_ADDR - 0x01FF8000), ITCM_KEEP_LEN) ||
             ramShift !in -0x10000L..0x10000L) return null
         val version = asciiString(arm9, at + 0x30, 16).trimEnd('\u0000', ' ')
+        // Format 2: +0x40 the randomizer's version (1: the one BoundlessRandomizer follows), +0x44 its species classes,
+        // +0x48 its moves, +0x4C its abilities; another version leaves the companion showing the cart as it is.
+        val rnd = if (format == 2L && u32le(arm9, at + 0x40) == 1L) IntArray(3) { u32le(arm9, at + 0x44 + it * 4).toInt() }
+            .takeIf { inArm9(it[0], RANDOMIZER_CLASSES) && inArm9(it[1], RANDOMIZER_MOVES) && inArm9(it[2], RANDOMIZER_ABILITIES) }
+            else null
         return Build("ES v$version", "", crc, chart = chart, newSpecies = species, itemIconGaps = gaps,
-            itemIconGapCount = gapCount, newMachines = machines, itcmInArm9 = itcm, ramShift = ramShift)
+            itemIconGapCount = gapCount, newMachines = machines, itcmInArm9 = itcm, ramShift = ramShift,
+            randomizerClasses = rnd?.get(0) ?: -1, randomizerMoves = rnd?.get(1) ?: -1, randomizerAbilities = rnd?.get(2) ?: -1)
     }
 
     /** The build [read] (cart offset, length) is, or null for anything else: only the Spanish translation ([BUILDS]). */
@@ -253,6 +274,8 @@ object BoundlessBlack2 {
         val flySpots: List<FlySpot> = emptyList(),
         /** Its own ITCM code under our jobs' hook ([ITCM_KEEP_ADDR], [ITCM_KEEP_LEN] bytes); empty if it didn't fit. */
         val itcm: ByteArray = ByteArray(0),
+        /** The translation's randomizer tables ([BoundlessRandomizer]), null when the build doesn't say where they are. */
+        val randomizer: BoundlessRandomizer.Tables? = null,
     ) {
         /** [national] the other way: the species id of each added National Dex number (650 .. 1025). */
         val speciesByNational: Map<Int, Int> = national.entries.associate { (species, n) -> n to species }

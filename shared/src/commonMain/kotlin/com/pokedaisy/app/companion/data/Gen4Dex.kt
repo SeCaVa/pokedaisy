@@ -106,22 +106,24 @@ object Gen4Dex {
         val levelUp: Map<Int, List<LevelMove>>,
         /** TM01 .. TM92 then HM01 .. HM08 a bit each, low bit first. */
         val machines: Map<Int, ByteArray>,
+        /** Boundless Black 2's ability ids (abilities 1 / 2, hidden) by species id, for its randomizer ([BoundlessRandomizer]). */
+        val abilityIds: Map<Int, IntArray> = emptyMap(),
     )
 
     @Volatile private var pagesFor: Pair<String, Long>? = null
     @Volatile private var pages: Pages? = null
 
     /** No.[national]'s page, or null before the cart's pages are in. */
-    fun entry(t: Gen4DexTables, national: Int): DexEntry? = load(t)?.entries?.get(national)
+    fun entry(t: Gen4DexTables, national: Int): DexEntry? = shown(t)?.entries?.get(national)
 
     /** The regional Dex's order (national numbers), once loaded; [regionalOrder] loads it. */
     fun cachedRegionalOrder(t: Gen4DexTables): IntArray? = pages?.takeIf { pagesFor?.first == pathOf(t) }?.regional
 
     fun regionalOrder(t: Gen4DexTables): IntArray? = load(t)?.regional?.takeIf { it.isNotEmpty() }
 
-    fun evolutions(t: Gen4DexTables): Map<Int, List<EvoLink>>? = load(t)?.evolutions?.takeIf { it.isNotEmpty() }
+    fun evolutions(t: Gen4DexTables): Map<Int, List<EvoLink>>? = shown(t)?.evolutions?.takeIf { it.isNotEmpty() }
 
-    fun levelUp(t: Gen4DexTables, species: Int): List<LevelMove>? = load(t)?.levelUp?.get(species)
+    fun levelUp(t: Gen4DexTables, species: Int): List<LevelMove>? = shown(t)?.levelUp?.get(species)
 
     /** [species]' TMs and HMs ("TM06", the move), from the cart's bits and the bag's machine list. */
     fun machines(t: Gen4DexTables, species: Int): List<TeachMove>? {
@@ -130,6 +132,50 @@ object Gen4Dex {
         return moves.indices.filter { i -> i / 8 < bits.size && (bits[i / 8].toInt() shr (i % 8)) and 1 != 0 }.map { i ->
             TeachMove(if (i < t.tmCount) "TM${(i + 1).pad(2)}" else "HM${(i - t.tmCount + 1).pad(2)}", moves[i])
         }
+    }
+
+    @Volatile private var shownFor: Pair<Pages, BoundlessRandomizer.State>? = null
+    @Volatile private var shownPages: Pages? = null
+
+    /** The pages as the game shows them: Boundless Black 2's through the save's randomizer ([BoundlessRandomizer]), the
+     * cart's as they are otherwise. */
+    private fun shown(t: Gen4DexTables): Pages? {
+        val p = load(t) ?: return null
+        if (!t.boundless) return p
+        val s = BoundlessRandomizer.active()?.first ?: return p
+        val key = p to s
+        shownFor?.let { if (it.first === p && it.second == s) shownPages?.let { sp -> return sp } }
+        val names = NdsArt.dir?.let { it / (t.pages + ".abilities") }?.takeIf { it.isFile }
+            ?.let { f -> runCatching { f.readText().split('\n') }.getOrNull() }
+        val out = randomized(p, names)
+        shownPages = out
+        shownFor = key
+        return out
+    }
+
+    /** [p] through [BoundlessRandomizer]'s shuffles (its state now); [abilityNames] by id, or the abilities as they are. */
+    internal fun randomized(p: Pages, abilityNames: List<String>?): Pages {
+        val r = BoundlessRandomizer
+        val entries = p.entries.mapValues { (_, e) ->
+            val s = e.species
+            val d = e.baseStats
+            val stats = if (d.size == 6) {
+                // the page's order (HP, ATK, DEF, SP. ATK, SP. DEF, SPEED) <-> the personal record's (HP, ATK, DEF, SPEED, SP. ATK, SP. DEF)
+                val b = r.baseStatsOf(s, intArrayOf(d[0], d[1], d[2], d[5], d[3], d[4]))
+                listOf(b[0], b[1], b[2], b[4], b[5], b[3])
+            } else d
+            val ids = p.abilityIds[s]
+            fun name(a: Int): String? = abilityNames?.getOrNull(r.abilityOf(s, a))?.takeIf { a > 0 && it.isNotBlank() }
+            val abilities = if (ids != null && abilityNames != null) listOfNotNull(name(ids[0]), name(ids[1])).distinct() else e.abilities
+            val hidden = if (ids != null && abilityNames != null) name(ids[2])?.takeIf { it !in abilities } else e.hiddenAbility
+            val raw1 = gen5TypeId(e.type1)
+            val raw2 = gen5TypeId(e.type2)
+            val (t1, t2) = if (raw1 != null && raw2 != null) r.typesOf(s, raw1 to raw2).let { gen5Type(it.first) to gen5Type(it.second) } else e.type1 to e.type2
+            e.copy(baseStats = stats, abilities = abilities, hiddenAbility = hidden, type1 = t1, type2 = t2)
+        }
+        val evolutions = p.evolutions.mapValues { (_, l) -> l.map { it.copy(to = r.evolutionTarget(it.to)) }.distinct() }
+        val levelUp = p.levelUp.mapValues { (s, l) -> l.map { it.copy(move = r.levelUpMove(s, it.move)) } }
+        return Pages(entries, p.regional, evolutions, levelUp, p.machines, p.abilityIds)
     }
 
     private fun pathOf(t: Gen4DexTables): String? = NdsArt.dir?.let { (it / t.pages).toString() }
@@ -167,6 +213,7 @@ object Gen4Dex {
         val evolutions = HashMap<Int, List<EvoLink>>()
         val levelUp = HashMap<Int, List<LevelMove>>()
         val machines = HashMap<Int, ByteArray>()
+        val abilityIds = HashMap<Int, IntArray>()
         for (line in lines) {
             val c = line.split('\t')
             if (c.size < 19) continue
@@ -212,9 +259,11 @@ object Gen4Dex {
             c.getOrNull(22)?.takeIf { it.length >= 2 && it.length % 2 == 0 }?.let { hex ->
                 runCatching { ByteArray(hex.length / 2) { hex.substring(it * 2, it * 2 + 2).toInt(16).toByte() } }.getOrNull()
             }?.let { machines[n] = it }
+            if (t?.boundless == true) c.getOrNull(26)?.split(',')?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 3 }
+                ?.let { abilityIds[n] = it.toIntArray() }
         }
         val order = regional.keys.sorted().let { nums -> IntArray(nums.size) { regional.getValue(nums[it]) } }
-        return Pages(entries, order, evolutions, levelUp, machines)
+        return Pages(entries, order, evolutions, levelUp, machines, abilityIds)
     }
 
     /** Origin HeartGold's methods (hg-engine's, read off its evolution data: the species and the items they take): HeartGold's

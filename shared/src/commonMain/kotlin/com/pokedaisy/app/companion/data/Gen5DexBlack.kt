@@ -52,7 +52,9 @@ val POKEDEX_REDUX = POKEDEX_BLACK2.copy(gen4 = GEN5_DEX_REDUX)
  * retail's 101 machines (the 25 it added aren't listed). */
 val GEN5_DEX_BOUNDLESS = Gen4DexTables(
     NdsArt.BOUNDLESS_DEX, NdsArt.BOUNDLESS_FRONT, tmMovesBlack, tmCount = 95, lastSpecies = BoundlessBlack2.LAST_NATIONAL,
-    gen5 = true, machineMoves = { BoundlessBlack2.data?.tables?.machines ?: tmMovesBlack },
+    gen5 = true,
+    // its TMs' moves as the save's randomizer has them (an HM's stays: [BoundlessRandomizer.machineMove])
+    machineMoves = { (BoundlessBlack2.data?.tables?.machines ?: tmMovesBlack).let { m -> IntArray(m.size) { BoundlessRandomizer.machineMove(m[it]) } } },
     speciesOf = BoundlessBlack2::speciesOf, dexOf = BoundlessBlack2::nationalOf, boundless = true,
 )
 val POKEDEX_BOUNDLESS = POKEDEX_BLACK2.copy(
