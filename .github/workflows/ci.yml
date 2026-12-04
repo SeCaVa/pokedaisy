@@ -56,6 +56,8 @@ jobs:
       - uses: gradle/actions/wrapper-validation@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
         with:
           min-wrapper-count: 1
+          # fork: el gradle-wrapper.jar del proyecto de ejemplo Android de SDL (submódulo de Dolphin) no se usa al compilar
+          allow-checksums: 2c23278a62dc9f96ab11bee897d9f53e6479d6419135e4560ce822a6431df5e5
 
       - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
         with:
