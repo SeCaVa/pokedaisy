@@ -4,7 +4,7 @@ import kotlin.concurrent.Volatile
 import okio.Path
 
 /**
- * Pokémon Boundless Black 2 (v1.0, v1.0.8): US / Europe Black 2 (IREO rev 0) edited in place under a game code of its own,
+ * Pokémon Boundless Black 2, in this fork SeCaVa's Spanish translation only ([BUILDS], [buildOf]); upstream reads v1.0 and v1.0.8: US / Europe Black 2 (IREO rev 0) edited in place under a game code of its own,
  * **IMWE** (the header's title is still `POKEMON B2`). Its ARM9 is retail's with about 440 words of hooks and 167 KB of
  * code added past its end (loaded at 0x021FD0C0), every overlay at retail's RAM address: the save pointer, the
  * GameSystem, the field and the battle read as Black 2's ([GEN5_BLACK2]'s addresses, a new game played headless: the
@@ -34,6 +34,8 @@ object BoundlessBlack2 {
     const val REV = 0
     const val V1_0_SHA1 = "1db491164c7d9475bfd19dfcf328a710489a1981"
     const val V1_0_8_SHA1 = "381dba947f2f8b9429ac31a816cd5e72313e2550"
+    /** SeCaVa's Spanish translation v0.65 on hack v1.0.9 (the whole cart, CRC32 D62A1309). */
+    const val ES_V0_65_SHA1 = "4d8288b4a3ca2983be43bf09da66c124d0dbc5b0"
 
     /** The header's ARM9 offset and size (0x20, 0x2C): the ARM9 was stored again at the cart's end, with its added code. */
     const val SIG_OFFSET = 0x20L
@@ -93,17 +95,67 @@ object BoundlessBlack2 {
         itemIconGapCount = 288, newMachines = 0xB0ADA, itcmInArm9 = 0xBB8DC, ramShift = 0)
     val V1_0_8 = Build("v1.0.8", V1_0_8_SHA1, 0x5790C029L, chart = 0xADD26, newSpecies = 0xA3E46, itemIconGaps = 0xB07C4,
         itemIconGapCount = 287, newMachines = 0xB0B52, itcmInArm9 = 0xBB9B4, ramShift = 0x74)
-    val BUILDS = listOf(V1_0, V1_0_8)
+    /**
+     * This fork reads only SeCaVa's Spanish translation of Boundless Black 2 (github.com/SeCaVa/PokemonBoundlessBlack2-TraduccionCastellano):
+     * the English hack's builds above are kept for the fixtures but are not in [BUILDS], so [buildOf] gives null for them.
+     * The translation rebuilds the ARM9 (stored again, uncompressed, somewhere else in the cart, with code of its own added),
+     * so its offsets change with every release and every update of the hack. From v0.66 on, each release carries a
+     * descriptor in its ARM9 ([DESCRIPTOR_MAGIC], [fromDescriptor]) with that build's offsets, written by the
+     * translation's build script after checking each table against the hack's; v0.65 (hack v1.0.9) came out before it,
+     * so it is told by its ARM9's CRC32 ([ES_V0_65]).
+     */
+    val ES_V0_65 = Build("ES v0.65", ES_V0_65_SHA1, 0xFAD03BE6L, chart = 0xADD26, newSpecies = 0xA3E46, itemIconGaps = 0xB07C4,
+        itemIconGapCount = 287, newMachines = 0xB0B52, itcmInArm9 = 0xBCC28, ramShift = 0x74)
+    val BUILDS = listOf(ES_V0_65)
 
-    /** The build [read] (cart offset, length) is, or null for anything else. */
+    /** "SeCaVa-PokeDaisy": the descriptor's first 16 bytes, then format 1's fields ([fromDescriptor]). */
+    val DESCRIPTOR_MAGIC = "SeCaVa-PokeDaisy".encodeToByteArray()
+    const val DESCRIPTOR_SIZE = 0x40
+    /** The largest ARM9 [buildOf] reads (the translation's is about 0xCC000 bytes). */
+    private const val MAX_ARM9 = 0x200000
+
+    /**
+     * The build a descriptor at [at] in [arm9] describes, or null when it isn't one: format u32 (1) at +0x10, then u32
+     * chart, new species, item icon gaps, gap count, new machines, ITCM image in the ARM9, s32 RAM shift, and 16 bytes of
+     * the translation's version (ASCII). Offsets past the ARM9 or a gap count past the added items' make it null.
+     */
+    fun fromDescriptor(arm9: ByteArray, at: Int, crc: Long): Build? {
+        if (at < 0 || at + DESCRIPTOR_SIZE > arm9.size || u32le(arm9, at + 0x10) != 1L) return null
+        val f = IntArray(7) { u32le(arm9, at + 0x14 + it * 4).toInt() }
+        val (chart, species, gaps, gapCount, machines) = f
+        val itcm = f[5]
+        val ramShift = f[6].toLong()
+        val inArm9 = { o: Int, n: Int -> o >= 0 && o + n <= arm9.size }
+        if (!inArm9(chart, CHART_TYPES * CHART_TYPES) || !inArm9(species, NEW_SPECIES_COUNT * 2) ||
+            gapCount !in 1..(LAST_ITEM - LAST_RETAIL_ITEM) || !inArm9(gaps, gapCount * 2) ||
+            !inArm9(machines, NEW_MACHINE_COUNT * 6) || !inArm9(itcm + (ITCM_KEEP_ADDR - 0x01FF8000), ITCM_KEEP_LEN) ||
+            ramShift !in -0x10000L..0x10000L) return null
+        val version = asciiString(arm9, at + 0x30, 16).trimEnd('\u0000', ' ')
+        return Build("ES v$version", "", crc, chart = chart, newSpecies = species, itemIconGaps = gaps,
+            itemIconGapCount = gapCount, newMachines = machines, itcmInArm9 = itcm, ramShift = ramShift)
+    }
+
+    /** The build [read] (cart offset, length) is, or null for anything else: only the Spanish translation ([BUILDS]). */
     fun buildOf(read: (Long, Int) -> ByteArray?): Build? {
         val head = read(0, 0x30)?.takeIf { it.size == 0x30 } ?: return null
         if (asciiString(head, 0x0C, 4) != CODE || (head[0x1E].toInt() and 0xFF) != REV ||
-            asciiString(head, 0, TITLE.length) != TITLE ||
-            u32le(head, SIG_OFFSET.toInt()) != SIG_ARM9_OFFSET || u32le(head, 0x2C) != SIG_ARM9_SIZE) return null
-        val arm9 = read(SIG_ARM9_OFFSET, SIG_ARM9_SIZE.toInt())?.takeIf { it.size == SIG_ARM9_SIZE.toInt() } ?: return null
+            asciiString(head, 0, TITLE.length) != TITLE) return null
+        val off = u32le(head, SIG_OFFSET.toInt())
+        val size = u32le(head, 0x2C)
+        if (size !in 0x1000L..MAX_ARM9.toLong()) return null
+        val arm9 = read(off, size.toInt())?.takeIf { it.size == size.toInt() } ?: return null
         val crc = crc32(arm9)
-        return BUILDS.firstOrNull { it.arm9Crc == crc }
+        BUILDS.firstOrNull { it.arm9Crc == crc }?.let { return it }
+        val at = indexOf(arm9, DESCRIPTOR_MAGIC)
+        return if (at >= 0 && indexOf(arm9, DESCRIPTOR_MAGIC, at + 1) < 0) fromDescriptor(arm9, at, crc) else null
+    }
+
+    private fun indexOf(b: ByteArray, pat: ByteArray, from: Int = 0): Int {
+        outer@ for (i in from..b.size - pat.size) {
+            for (j in pat.indices) if (b[i + j] != pat[j]) continue@outer
+            return i
+        }
+        return -1
     }
 
     /** Whether [read] (cart offset, length) is one of its builds ([buildOf]). */

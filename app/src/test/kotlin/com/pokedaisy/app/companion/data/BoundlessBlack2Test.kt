@@ -100,6 +100,7 @@ class BoundlessBlack2Test {
         assertTrue(dex.national)                                              // seen outside the Unova Dex
     }
 
+    @org.junit.Ignore("This fork reads only the Spanish translation: the English carts are not supported")
     @Test
     fun `Johto - FLY's landing, its arrival flag in the hack's own bank, the Town Map and FLY`() {
         assumeTrue("no Boundless Black 2 ROM at $rom", rom.isFile)
@@ -179,6 +180,7 @@ class BoundlessBlack2Test {
         assertEquals(DsCartFeatures(), DsWildRates.cartFeatures(null, BoundlessBlack2.CODE, 0))
     }
 
+    @org.junit.Ignore("This fork reads only the Spanish translation: the English carts are not supported")
     @Test
     fun `the cart - detection, names and its own tables`() {
         assumeTrue("no Boundless Black 2 ROM at $rom", rom.isFile)
@@ -283,6 +285,7 @@ class BoundlessBlack2Test {
         assertEquals(0, BoundlessBlack2.nationalOf(700))
     }
 
+    @org.junit.Ignore("This fork reads only the Spanish translation: the English carts are not supported")
     @Test
     fun `the cart - its own ITCM code under the PC and FLY hook, for the core to put back`() {
         assumeTrue("no Boundless Black 2 ROM at $rom", rom.isFile)
@@ -298,6 +301,7 @@ class BoundlessBlack2Test {
         assertNull(DsWildRates.itcmKeep(path, "IREO"))
     }
 
+    @org.junit.Ignore("This fork reads only the Spanish translation: the English carts are not supported")
     @Test
     fun `the cart - its icons, the added species' and items' too`() {
         assumeTrue("no Boundless Black 2 ROM at $rom", rom.isFile)
@@ -416,6 +420,7 @@ class BoundlessBlack2Test {
         assertEquals(317, t.mapNum)
     }
 
+    @org.junit.Ignore("This fork reads only the Spanish translation: the English carts are not supported")
     @Test
     fun `v1_0_8's cart - its build, v1_0's tables from their new places, item 887's icon`() {
         assumeTrue("no Boundless Black 2 v1.0.8 ROM at $rom108", rom108.isFile)
@@ -461,5 +466,37 @@ class BoundlessBlack2Test {
         val route1 = (rates.indices step 3).first { rates[it] == 317 }
         assertEquals(0x0A010301 to 0x013201, rates[route1 + 1] to rates[route1 + 2])
         assertTrue(DsWildRates.itcmKeep(path, BoundlessBlack2.CODE)!!().contentEquals(d.itcm))
+    }
+
+    private val romEs = File(nds, "Pokemon Boundless Black 2 (ES v0.65).nds")
+
+    @Test
+    fun `the English carts are not this fork's, the Spanish translation is`() {
+        for (f in listOf(rom, rom108)) if (f.isFile) assertNull(f.name, BoundlessBlack2.buildOf(f.toOkioPath()))
+        assumeTrue("no Spanish Boundless Black 2 v0.65 ROM at $romEs", romEs.isFile)
+        assertEquals(BoundlessBlack2.ES_V0_65, BoundlessBlack2.buildOf(romEs.toOkioPath()))
+        val d = NdsArt.readBoundless(romEs.toOkioPath())!!
+        assertEquals(656, d.national[710])
+        assertEquals(BoundlessBlack2.ITCM_KEEP_LEN, d.itcm.size)
+    }
+
+    @Test
+    fun `a descriptor in the ARM9 gives the build's offsets`() {
+        val arm9 = ByteArray(0xD0000)
+        val at = 0xC1000
+        BoundlessBlack2.DESCRIPTOR_MAGIC.copyInto(arm9, at)
+        val words = intArrayOf(1, 0xADD26, 0xA3E46, 0xB07C4, 287, 0xB0B52, 0xBCC28, 0x74)
+        for ((i, w) in words.withIndex()) for (k in 0..3) arm9[at + 0x10 + i * 4 + k] = (w ushr (8 * k)).toByte()
+        "0.66".encodeToByteArray().copyInto(arm9, at + 0x30)
+        val b = BoundlessBlack2.fromDescriptor(arm9, at, 0x1234L)!!
+        assertEquals("ES v0.66", b.version)
+        assertEquals(0xADD26 to 0xBCC28, b.chart to b.itcmInArm9)
+        assertEquals(0x02208878L, b.dexHeader)
+        // A wrong format or an offset past the ARM9 is no build.
+        arm9[at + 0x10] = 2
+        assertNull(BoundlessBlack2.fromDescriptor(arm9, at, 0x1234L))
+        arm9[at + 0x10] = 1
+        for (k in 0..3) arm9[at + 0x14 + k] = 0x7F
+        assertNull(BoundlessBlack2.fromDescriptor(arm9, at, 0x1234L))
     }
 }

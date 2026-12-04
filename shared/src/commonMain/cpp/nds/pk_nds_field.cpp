@@ -409,18 +409,40 @@ int pk_nds_origin_heartgold(const uint8_t* rom, uint32_t romLen)
     return (uint32_t) (w[0] | w[1] << 8 | w[2] << 16 | (uint32_t) w[3] << 24) == ORIGIN_HEARTGOLD_SIG;
 }
 
-// Boundless Black 2 v1.0 (BoundlessBlack2.kt): Black 2 edited in place under the game code IMWE, its ARM9 stored again at
-// the cart's end with 167 KB of added code. Retail's ARM9 with hooks, every overlay and static where Black 2 has it (a
-// new game played headless: the field, a trainer battle's commands, PC anywhere, EXPAND's counts as retail's), so it
-// runs on Black 2's table. Told by the header's title, ARM9 offset and size: another build gets no table.
+// Boundless Black 2 (BoundlessBlack2.kt): Black 2 edited in place under the game code IMWE, every overlay and static where
+// Black 2 has it, so it runs on Black 2's table. This fork reads only SeCaVa's Spanish translation: its ARM9 (wherever the
+// header puts it) holds the descriptor "SeCaVa-PokeDaisy" (v0.66 on) or is v0.65's (CRC32 FAD03BE6). Anything else, the
+// English hack included, gets no table (but see DSperate's partial read below).
+static uint32_t pk_nds_crc32(const uint8_t* p, uint32_t n)
+{
+    uint32_t c = 0xFFFFFFFFu;
+    for (uint32_t i = 0; i < n; i++) {
+        c ^= p[i];
+        for (int k = 0; k < 8; k++) c = (c >> 1) ^ (0xEDB88320u & (0u - (c & 1u)));
+    }
+    return ~c;
+}
+
+static uint32_t pk_nds_u32(const uint8_t* p)
+{
+    return (uint32_t) (p[0] | p[1] << 8 | p[2] << 16 | (uint32_t) p[3] << 24);
+}
+
 int pk_nds_boundless_black2(const uint8_t* rom, uint32_t romLen)
 {
     if (!rom || romLen < 0x30 || memcmp(rom + 0xC, "IMWE", 4) != 0 || rom[0x1E] != 0) return 0;
     if (memcmp(rom, "POKEMON B2", 10) != 0) return 0;
-    const uint8_t* o = rom + 0x20;
-    const uint8_t* z = rom + 0x2C;
-    return (uint32_t) (o[0] | o[1] << 8 | o[2] << 16 | (uint32_t) o[3] << 24) == 0x1D0DA000u &&
-        (uint32_t) (z[0] | z[1] << 8 | z[2] << 16 | (uint32_t) z[3] << 24) == 0x900A4u;
+    const uint32_t off = pk_nds_u32(rom + 0x20);
+    const uint32_t size = pk_nds_u32(rom + 0x2C);
+    if (size < 0x1000u || size > 0x200000u) return 0;
+    // DSperate passes the cart's first 256 KB only: there the header decides and the companion's own check
+    // (BoundlessBlack2.buildOf, on the whole cart) keeps everything but the translation unsupported.
+    if (off > romLen || size > romLen - off) return 1;
+    const uint8_t* a = rom + off;
+    static const char magic[] = "SeCaVa-PokeDaisy";
+    for (uint32_t i = 0; i + 16 <= size; i++)
+        if (a[i] == 'S' && memcmp(a + i, magic, 16) == 0) return 1;
+    return pk_nds_crc32(a, size) == 0xFAD03BE6u;
 }
 
 const PkNdsFieldGame* pk_nds_field_game_rom(const uint8_t* rom, uint32_t romLen)

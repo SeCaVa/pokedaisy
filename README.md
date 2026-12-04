@@ -1,3 +1,17 @@
+> [!NOTE]
+> **Fork de PokeDaisy para la traducción al castellano de Pokémon Boundless Black 2.**
+> Este fork solo cambia una cosa respecto a [PokeDaisy](https://gitlab.com/pokedaisy/pokedaisy): el acompañante de
+> Boundless Black 2 funciona **solo con la [traducción al castellano de SeCaVa](https://github.com/SeCaVa/PokemonBoundlessBlack2-TraduccionCastellano)**
+> (desde la v0.65, sobre el hack 1.0.9). La versión en inglés del hack no se reconoce aquí: para ella, usa el PokeDaisy oficial.
+>
+> La traducción lleva en la ROM una ficha con las direcciones que necesita el acompañante, así que las versiones nuevas
+> de la traducción (y del hack) funcionan sin tener que actualizar este fork.
+>
+> PokeDaisy es software libre bajo la licencia GNU GPL v3, como este fork. Todo el mérito de la aplicación es de su
+> equipo; Boundless Black 2 es obra de magickappy.
+>
+> Apoya la traducción: [Ko-fi](https://ko-fi.com/secava) · [Patreon](https://www.patreon.com/secava) · [GitHub Sponsors](https://github.com/sponsors/SeCaVa)
+
 <div align="center">
 
 <img src="https://pokedaisy.com/og.png" alt="PokeDaisy: Game Boy, Game Boy Color, GBA and DS player with a live companion, on two screens or one, for Pokemon games and ROM hacks, free and open source" width="100%">
@@ -255,7 +269,7 @@ ROM hacks, **in the exact version listed** (another version shows a "not support
 | Renegade Platinum (DS)         | 1.2.0, 1.3.0 (+ patches)   |  ✅   | ✅  |   ◐    | ✅  |   ✅    |   —   |
 | Blaze Black 2 Redux (DS)       | 1.4.1 (+ Classic, EVless)  |  ✅   | ✅  |   ◐    | ✅  |   ✅    |   —   |
 | Volt White 2 Redux (DS)        | 1.4.1 (+ Classic, EVless)  |  ✅   | ✅  |   ◐    | ✅  |   ✅    |   —   |
-| Boundless Black 2 (DS)         | 1.0, 1.0.8                 |  ✅   | ✅  |   ◐    | ✅  |   ✅    |   —   |
+| Boundless Black 2 (DS), ES    | ES v0.65 y posteriores     |  ✅   | ✅  |   ◐    | ✅  |   ✅    |   —   |
 | X / Y (3DS, Android only) | USA |  ✅   | ✅  |   —    | ◐  |   —    |   —   |
 | Omega Ruby / Alpha Sapphire (3DS, Android only) | USA rev 2 |  ✅   | ✅  |   —    | ◐  |   —    |   —   |
 | Sun / Moon (3DS, Android only) | USA |  ✅   | ✅  |   —    | ◐  |   —    |   —   |
