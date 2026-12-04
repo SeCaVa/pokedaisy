@@ -392,7 +392,7 @@ fun LibraryFrame(
         Row(Modifier.fillMaxSize()) {
             if (place == com.pokedaisy.app.companion.ui.theme.MenuBarPlace.LEFT) LibraryNav(section, vertical = true, m, small, toolsBadge = toolsBadge, top = libraryMargin, onPick = onSection)
             Column(Modifier.weight(1f).fillMaxHeight()) {
-                if (showHeader) LibraryHeaderBar(if (compactTitle) "" else "POKéDAISY", m, compactActions = compactHeader, actions = header)
+                if (showHeader) LibraryHeaderBar(if (compactTitle) "" else APP_TITLE, m, compactActions = compactHeader, actions = header)
                 if (place == com.pokedaisy.app.companion.ui.theme.MenuBarPlace.TOP) LibraryNav(section, vertical = false, m, small, toolsBadge = toolsBadge, far = true, onPick = onSection)
                 if (showHeader) Spacer(Modifier.height(headerGap))
                 content()

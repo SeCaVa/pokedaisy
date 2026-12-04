@@ -20,7 +20,7 @@ object ModernCase {
 
     /** Names spelled their own way, by their capitals. */
     private val NAMES = mapOf(
-        "POKéDAISY" to "PokéDaisy", "POKEDAISY" to "PokeDaisy", "POKéMON" to "Pokémon", "POKéDEX" to "Pokédex",
+        "POKéDAISY" to "PokéDaisy", "SECAVA'S" to "SeCaVa's", "POKEDAISY" to "PokeDaisy", "POKéMON" to "Pokémon", "POKéDEX" to "Pokédex",
         "POKé" to "Poké", "IVS" to "IVs", "EVS" to "EVs", "TMS" to "TMs", "HMS" to "HMs", "ROMS" to "ROMs", "NPCS" to "NPCs", "POKéNAV" to "PokéNav", "POKéGEAR" to "PokéGear", "POKéMART" to "PokéMart",
         "RETROACHIEVEMENTS" to "RetroAchievements", "SCREENSCRAPER" to "ScreenScraper", "STEAMGRIDDB" to "SteamGridDB",
         "DISCORD" to "Discord", "ANDROID" to "Android", "BOOTMII" to "BootMii", "KEYS.BIN" to "keys.bin", "WII" to "Wii",

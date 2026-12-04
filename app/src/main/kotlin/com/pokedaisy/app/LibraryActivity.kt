@@ -1025,7 +1025,7 @@ class LibraryActivity : ComponentActivity() {
                 LaunchedEffect(notes) { prefs.whatsNewSeen = notes.version }
                 com.pokedaisy.app.companion.ui.WhatsNewWindow(
                     notes, m, small,
-                    onReleasePage = { openUrl("${AppUpdater.RELEASES_PAGE}v${notes.version}/") },
+                    onReleasePage = { openUrl("${AppUpdater.RELEASES_PAGE}tag/v${notes.version}") },
                     onClose = { whatsNew = null },
                 )
             }
@@ -2512,7 +2512,7 @@ class LibraryActivity : ComponentActivity() {
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 // A short screen's header has room for its buttons alone (the flower stays), as the classic library's narrow one.
                 val shortScreen = com.pokedaisy.app.companion.ui.LocalShortScreen.current
-                com.pokedaisy.app.companion.ui.LibraryHeaderBar(if (shortScreen) "" else "POKéDAISY", m) {
+                com.pokedaisy.app.companion.ui.LibraryHeaderBar(if (shortScreen) "" else com.pokedaisy.app.companion.ui.APP_TITLE, m) {
                     val buttons = launcherHeader()
                     SideEffect { launcher.headerCount = buttons.size }
                     buttons.forEachIndexed { i, b ->

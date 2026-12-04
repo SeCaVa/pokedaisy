@@ -73,7 +73,9 @@ android {
     ndkVersion = "28.2.13676358"
 
     defaultConfig {
-        applicationId = "com.pokedaisy.app"
+        // Fork de SeCaVa (Boundless Black 2 en castellano): su propio id, para instalarse al lado del PokeDaisy oficial
+        // sin sustituirlo (sus datos en Android/data/com.secava.pokedaisy).
+        applicationId = "com.secava.pokedaisy"
         minSdk = 26
         targetSdk = 34
         // Bump both for every GitHub release: the updater compares versionName

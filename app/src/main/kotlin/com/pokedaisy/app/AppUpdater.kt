@@ -14,8 +14,10 @@ import java.net.URL
 object AppUpdater {
 
     const val SITE = "https://pokedaisy.com"
-    const val RELEASES_PAGE = "$SITE/releases/"
-    const val RELEASES_API = "$SITE/api/releases/v1/releases.json"
+    // Fork de SeCaVa: sus versiones son las de su GitHub (la misma forma de JSON), no las del PokeDaisy oficial, que se
+    // instala aparte con otro id.
+    const val RELEASES_PAGE = "https://github.com/SeCaVa/pokedaisy/releases/"
+    const val RELEASES_API = "https://api.github.com/repos/SeCaVa/pokedaisy/releases"
 
     class Release(
         val version: String,

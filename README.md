@@ -16,6 +16,12 @@ dispositivo tiene una sola).
   (sobre la versión 1.0.9 del hack). La versión en inglés del hack no se reconoce: para ella, usa el PokeDaisy oficial.
 - La traducción lleva dentro de la ROM una ficha con las direcciones que necesita el acompañante. Por eso las versiones
   nuevas de la traducción, y las del hack en las que se base, funcionan sin tener que actualizar este fork.
+- La app se llama **SeCaVa's PokeDaisy** y se instala **aparte** del PokeDaisy oficial, sin sustituirlo: puedes tener
+  las dos a la vez. Cada una guarda sus propios juegos, partidas y ajustes.
+- Si juegas con el **aleatorizador** de la traducción, el acompañante enseña los movimientos, habilidades, tipos,
+  estadísticas y evoluciones tal y como han salido en tu partida.
+- Si activas el **modo Nuzlocke** de la traducción, la pestaña NUZLOCKE enseña el de tu partida (las zonas ya usadas y
+  sus reglas) y el Nuzlocke propio de PokeDaisy se apaga para que no choquen.
 - Solo se compila la app de **Android**. Boundless es un juego de Nintendo DS y la versión de PokeDaisy para 3DS no
   puede emular juegos de DS.
 

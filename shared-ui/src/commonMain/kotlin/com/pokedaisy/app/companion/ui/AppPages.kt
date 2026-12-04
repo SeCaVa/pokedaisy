@@ -280,7 +280,7 @@ fun AppPageTitle(title: String, m: GbaTextMetrics, onBack: (() -> Unit)? = null,
                  /** Along the screen's top edge (the top-screen Settings: [LibraryHeaderBar]), not a window in the page. */
                  docked: Boolean = false) { KeepCaps {
     if (docked) {
-        if (home) LibraryHeaderBar("POKéDAISY", m) {
+        if (home) LibraryHeaderBar(APP_TITLE, m) {
             LibraryHeaderIcon(LibraryIcons.HelpOutline, tr("Help"), m, onClick = onHelp)
         } else LibraryHeaderBar(title, m, onBack = onBack, logo = false)
         // The library's and TOOLS' gap under the header (LibraryFrame's headerGap), so the pages line up.
@@ -288,7 +288,7 @@ fun AppPageTitle(title: String, m: GbaTextMetrics, onBack: (() -> Unit)? = null,
         return@KeepCaps
     }
     if (home) {
-        OptionTitleWindow("POKéDAISY", m,
+        OptionTitleWindow(APP_TITLE, m,
             leading = { AppLogo(Modifier.size(m.lineHeight)) }) {
             Spacer(Modifier.width(m.u * 4))
             OptionButton(null, m, onClick = onHelp, icon = LibraryIcons.HelpOutline, contentDescription = tr("Help"))
