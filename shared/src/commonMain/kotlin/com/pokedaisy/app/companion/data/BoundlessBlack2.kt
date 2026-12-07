@@ -52,6 +52,8 @@ object BoundlessBlack2 {
     /** `/a/0/2/5`'s first added member (retail's archive has 1025). */
     const val NEW_ITEM_ICONS = 0x401
     const val NEW_MACHINE_COUNT = 25
+    /** The most machines past TM95 a descriptor may give (the Definitive Edition has 31: up to TM125). */
+    const val MAX_NEW_MACHINES = 64
 
     /**
      * One build's code: its ARM9 by CRC32 ([arm9Crc]: the [SIG_ARM9_SIZE] bytes at [SIG_ARM9_OFFSET]), where its added
@@ -78,6 +80,8 @@ object BoundlessBlack2 {
         val randomizerClasses: Int = -1,
         val randomizerMoves: Int = -1,
         val randomizerAbilities: Int = -1,
+        /** How many records [newMachines] has: 25 (TM96 .. HM06), 31 on the Definitive Edition base (format 3). */
+        val newMachineCount: Int = NEW_MACHINE_COUNT,
     ) {
         /** "B2DEXEXT" as the game loaded its block: [dexData] - 0x100 ([Gen5ExtraDex]). Another copy 0x80 before the
          * bits is written only by its save code, so it's missing until the player saves in a session (both builds,
@@ -135,25 +139,30 @@ object BoundlessBlack2 {
      */
     fun fromDescriptor(arm9: ByteArray, at: Int, crc: Long): Build? {
         val format = if (at >= 0 && at + DESCRIPTOR_SIZE <= arm9.size) u32le(arm9, at + 0x10) else 0L
-        if (format != 1L && (format != 2L || at + DESCRIPTOR_SIZE_2 > arm9.size)) return null
+        if (format != 1L && (format !in 2L..3L || at + DESCRIPTOR_SIZE_2 > arm9.size)) return null
         val f = IntArray(7) { u32le(arm9, at + 0x14 + it * 4).toInt() }
         val (chart, species, gaps, gapCount, machines) = f
         val itcm = f[5]
         val ramShift = f[6].toLong()
         val inArm9 = { o: Int, n: Int -> o >= 0 && o + n <= arm9.size }
+        // Format 3 (v0.72 on, the Definitive Edition base): +0x50 how many machines past TM95 ([NEW_MACHINE_COUNT] if 0).
+        val machineCount = if (format == 3L) u32le(arm9, at + 0x50).toInt().takeIf { it != 0 } ?: NEW_MACHINE_COUNT
+            else NEW_MACHINE_COUNT
+        if (machineCount !in 1..MAX_NEW_MACHINES) return null
         if (!inArm9(chart, CHART_TYPES * CHART_TYPES) || !inArm9(species, NEW_SPECIES_COUNT * 2) ||
             gapCount !in 1..(LAST_ITEM - LAST_RETAIL_ITEM) || !inArm9(gaps, gapCount * 2) ||
-            !inArm9(machines, NEW_MACHINE_COUNT * 6) || !inArm9(itcm + (ITCM_KEEP_ADDR - 0x01FF8000), ITCM_KEEP_LEN) ||
+            !inArm9(machines, machineCount * 6) || !inArm9(itcm + (ITCM_KEEP_ADDR - 0x01FF8000), ITCM_KEEP_LEN) ||
             ramShift !in -0x10000L..0x10000L) return null
         val version = asciiString(arm9, at + 0x30, 16).trimEnd('\u0000', ' ')
         // Format 2: +0x40 the randomizer's version (1: the one BoundlessRandomizer follows), +0x44 its species classes,
         // +0x48 its moves, +0x4C its abilities; another version leaves the companion showing the cart as it is.
-        val rnd = if (format == 2L && u32le(arm9, at + 0x40) == 1L) IntArray(3) { u32le(arm9, at + 0x44 + it * 4).toInt() }
+        val rnd = if (format >= 2L && u32le(arm9, at + 0x40) == 1L) IntArray(3) { u32le(arm9, at + 0x44 + it * 4).toInt() }
             .takeIf { inArm9(it[0], RANDOMIZER_CLASSES) && inArm9(it[1], RANDOMIZER_MOVES) && inArm9(it[2], RANDOMIZER_ABILITIES) }
             else null
         return Build("ES v$version", "", crc, chart = chart, newSpecies = species, itemIconGaps = gaps,
             itemIconGapCount = gapCount, newMachines = machines, itcmInArm9 = itcm, ramShift = ramShift,
-            randomizerClasses = rnd?.get(0) ?: -1, randomizerMoves = rnd?.get(1) ?: -1, randomizerAbilities = rnd?.get(2) ?: -1)
+            randomizerClasses = rnd?.get(0) ?: -1, randomizerMoves = rnd?.get(1) ?: -1, randomizerAbilities = rnd?.get(2) ?: -1,
+            newMachineCount = machineCount)
     }
 
     /** The build [read] (cart offset, length) is, or null for anything else: only the Spanish translation ([BUILDS]). */

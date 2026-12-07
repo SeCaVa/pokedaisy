@@ -411,7 +411,7 @@ int pk_nds_origin_heartgold(const uint8_t* rom, uint32_t romLen)
 
 // Boundless Black 2 (BoundlessBlack2.kt): Black 2 edited in place under the game code IMWE, every overlay and static where
 // Black 2 has it, so it runs on Black 2's table. This fork reads only SeCaVa's Spanish translation: its ARM9 (wherever the
-// header puts it) holds the descriptor "SeCaVa-PokeDaisy" (v0.66 on) or is v0.65's (CRC32 FAD03BE6). Anything else, the
+// header puts it) holds the descriptor "SeCaVa-PokeDaisy" (v0.66 on; format 3 from v0.72, on the Definitive Edition) or is v0.65's (CRC32 FAD03BE6). Anything else, the
 // English hack included, gets no table (but see DSperate's partial read below).
 static uint32_t pk_nds_crc32(const uint8_t* p, uint32_t n)
 {
