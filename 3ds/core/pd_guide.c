@@ -211,7 +211,7 @@ bool pd_guide_rom_ok(const struct pd_game* g) {
     if (!name || !wild || *wild == 0xFF) return false;
     char decoded[64];
     pd_gen3_text(name, len, decoded, sizeof(decoded));
-    return !strcmp(decoded, cfg->probeName);
+    return g->secava || !strcmp(decoded, cfg->probeName);
 }
 
 bool pd_boss_done(const struct pd_boss* b, const struct pd_snapshot* s) {

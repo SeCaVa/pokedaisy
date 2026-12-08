@@ -1527,11 +1527,11 @@ val POKEDEX_SOULGOLD_V1_2_1 = POKEDEX_SOULGOLD_V1_2.copy(
  * pic is tagged 1. Unrecognised hacks of the same size fall back to the
  * retail configs, and must not get a dex built from someone else's tables.
  */
-fun pokedexMatchesRom(c: MemoryReader, t: PokedexTables): Boolean = runCatching {
+fun pokedexMatchesRom(c: MemoryReader, t: PokedexTables, byName: Boolean = true): Boolean = runCatching {
     // Through the weight: 14-byte categories (R.O.W.E., Recharged Yellow) put it at +0x10.
     val e = c.readCoreMemory(t.entries + t.entryStride, maxOf(0x10, t.entryHeightOff + 4))
     val category = if (t.entryCategoryPtr) Gen3Text.decode(c.readCoreMemory(u32le(e, 0), t.entryCategoryLen + 1)) else Gen3Text.decode(e, 0, t.entryCategoryLen)
-    category.equals(t.probeCategory, ignoreCase = true) &&
+    (!byName || category.equals(t.probeCategory, ignoreCase = true)) &&
         u16le(e, t.entryHeightOff) == t.probeHeight && u16le(e, t.entryHeightOff + 2) == t.probeWeight &&
         u16le(c.readCoreMemory(t.speciesToNational + 2L * (t.probeSpecies - 1), 2), 0) == 1 &&
         u16le(c.readCoreMemory(t.frontPics + 8L * t.probeSpecies + 6, 2), 0) == t.probeSpecies

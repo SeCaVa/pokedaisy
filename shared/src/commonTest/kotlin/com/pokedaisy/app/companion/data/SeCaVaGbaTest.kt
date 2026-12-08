@@ -10,7 +10,8 @@ class SeCaVaGbaTest {
     // The English hacks the published translations stand on: the configs the companion already has.
     private val bases = setOf(
         TelemetrySampler.UNBOUND_V2_1_1_1_SHA1, TelemetrySampler.RADICAL_RED_V4_1_SHA1, TelemetrySampler.ODYSSEY_V4_1_1_SHA1,
-        TelemetrySampler.GHOST_GREY_V1_0_4_SHA1, TelemetrySampler.LAZARUS_V2_0_SHA1,
+        TelemetrySampler.GHOST_GREY_V1_0_4_SHA1, TelemetrySampler.LAZARUS_V2_0_SHA1, TelemetrySampler.EMERALD_ROGUE_V2_2_1_EX_SHA1,
+        TelemetrySampler.SOULGOLD_V1_2_1_SHA1,
     )
 
     @Test

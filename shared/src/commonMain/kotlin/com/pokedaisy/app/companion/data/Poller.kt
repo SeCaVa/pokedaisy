@@ -912,9 +912,14 @@ class TelemetrySampler {
     /** No DEX tab, and no HERE / NEXT BOSS guide pages, unless the config's
      * tables are really where it expects them in this ROM. */
     private fun withCheckedTables(reader: MemoryReader, cfg: NativeConfig): NativeConfig {
-        val checked = cfg.pokedex?.takeIf { !pokedexMatchesRom(reader, it) }?.let { cfg.copy(pokedex = null) } ?: cfg
+        // SeCaVa's translations name the probe entry's category and trainer in Spanish: their descriptor proves the tables.
+        // The tables are checked where the translation's build has them (the setter moves them the same way); the config
+        // itself stays the one detect() picked (some builds' tables go by identity).
+        val translated = SeCaVaGba.active != null
+        val moved = SeCaVaGba.applyOverrides(cfg)
+        val checked = moved.pokedex?.takeIf { !pokedexMatchesRom(reader, it, byName = !translated) }?.let { cfg.copy(pokedex = null) } ?: cfg
         // A randomized retail ROM may rename its trainers (BROCK as "Leo"): the probe trainer's name is no test there.
-        return checked.guideTables?.takeIf { !guideTablesMatchRom(reader, it, byName = randomizedRom == null) }
+        return moved.guideTables?.takeIf { !guideTablesMatchRom(reader, it, byName = randomizedRom == null && !translated) }
             ?.let { checked.copy(guideTables = null, enemyParty = 0) } ?: checked
     }
 

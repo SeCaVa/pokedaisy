@@ -204,7 +204,7 @@ static void build(const struct pd_game* g) {
     if (!e1 || !nat || !pic) return;
     char category[24];
     entry_category(g, e1, category, sizeof(category));
-    if (!same_text(category, cfg->probeCategory) || u16(e1 + cfg->entryHeightOff) != cfg->probeHeight ||
+    if ((!g->secava && !same_text(category, cfg->probeCategory)) || u16(e1 + cfg->entryHeightOff) != cfg->probeHeight ||
         u16(e1 + cfg->entryHeightOff + 2) != cfg->probeWeight || u16(nat + (cfg->probeSpecies - 1) * 2) != 1 ||
         u16(pic) != cfg->probeSpecies) {
         return;

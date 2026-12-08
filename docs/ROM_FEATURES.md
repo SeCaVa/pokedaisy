@@ -139,7 +139,7 @@ change to any of the places listed under "Where it's decided" updates its rows h
 | Too Many Types 2 | 1.5.2 | ✅ | ✅ | ✅ | ✅ | — | ✅ ³⁴ | — | ◐ ⁶ | — | ✅ | — | — | — | ✅ ¹⁹ | — | — | ✅ | — |
 | Ultra Violet | 1.22 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ ³⁴ | — | ✅ | ✅ | ✅ | ✅ | ✅ ¹⁵ | ✅ ¹⁸ | ✅ ¹⁹ | ✅ | ✅ | ✅ | — |
 | Unbound | 2.1.1.1, 2.1.1.1 French, 2.1.1.1 Italian (patch v7), 2.1.1.1 Spanish (v1.25, No ZA) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ ³⁴ ⁴⁰ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ ¹⁶ | — | ✅ ¹⁹ | ✅ | ✅ ³³ | ✅ | — |
-| SeCaVa's Spanish translations ⁷⁶ | Unbound 1.35 (both builds), Radical Red 1.09, Odyssey 0.29, Ghost Grey 1.08, Lazarus 1.1, Emerald Rogue 0.68, and later ones carrying their descriptor | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ |
+| SeCaVa's Spanish translations ⁷⁶ | Unbound 1.35 (both builds), Radical Red 1.09, Odyssey 0.29, Ghost Grey 1.08, Lazarus 1.1, Emerald Rogue 0.68, SoulGold 0.996, and later ones carrying their descriptor | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ |
 | Wishes of Tomorrow | 1.2.6 | — | ✅ ²¹ | ✅ ²¹ | ✅ ²¹ | — | — | — | — | — | — ²¹ | — | — | — | — | — | — | ◐ ³⁶ | — |
 | Crestfall | 2.0.0 ⁷⁴ | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | Petalburg Dynasty | 1.11.1 ⁷⁴ | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
@@ -1466,5 +1466,9 @@ Hacks that are not in the table have no DEX, CARD or GUIDE yet. The MAP tab draw
     moved item descriptions). Names come from those tables over the base hack's (`SECAVA_ES_TEXT`), the language is
     Spanish. A translation rebuilt from the hack's source (Emerald Rogue) moves RAM and ROM data too: its descriptor
     overrides `saveBlock1Ptr` / `saveBlock2Ptr`, the item / icon tables and the Pokédex's `speciesInfo`, `abilityNames`
-    and `regionalOrder`, and a name table may change its stride (Rogue's moves: 13 -> 17). Checked on the 3DS core against
-    all seven published ROMs (titles, species, items, moves), and Rogue's party, money and bag from a headless dump.
+    and `regionalOrder`, and a name table may change its stride (Rogue's moves: 13 -> 17). SoulGold's translation stands on
+    a third v1.2.1 build (RAM and code v1.2.1's, its ROM data 0xA8 / 0xAC bytes earlier): it also overrides `monIconPalettes`
+    and the guide's `trainers`, `altTrainers`, `wildHeaders` and `mapGroups`. The translations name the Pokédex's probe
+    category and the guide's probe trainer in Spanish, so those name checks are skipped for them (the descriptor proves the
+    tables; the other checks still run). Checked on the 3DS core against all eight published ROMs (titles, species, items,
+    moves), and Rogue's and SoulGold's party, money, bag, DEX and GUIDE from headless dumps.

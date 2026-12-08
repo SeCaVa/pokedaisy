@@ -149,6 +149,12 @@ object SeCaVaGba {
             "pokedex.speciesInfo" -> c.pokedex?.let { c.copy(pokedex = it.copy(speciesInfo = v)) } ?: c
             "pokedex.abilityNames" -> c.pokedex?.let { c.copy(pokedex = it.copy(abilityNames = v)) } ?: c
             "pokedex.regionalOrder" -> c.pokedex?.let { c.copy(pokedex = it.copy(regionalOrder = v)) } ?: c
+            // SoulGold: our English base is a third v1.2.1 build, its ROM data a few bytes from the config's.
+            "monIconPalettes" -> c.copy(monIconPalettes = v)
+            "guide.trainers" -> c.guideTables?.let { c.copy(guideTables = it.copy(trainers = v)) } ?: c
+            "guide.altTrainers" -> c.guideTables?.let { g -> c.copy(guideTables = g.copy(altTrainers = listOf(v) + g.altTrainers.drop(1))) } ?: c
+            "guide.wildHeaders" -> c.guideTables?.let { c.copy(guideTables = it.copy(wildHeaders = v)) } ?: c
+            "guide.mapGroups" -> c.guideTables?.let { c.copy(guideTables = it.copy(mapGroups = v)) } ?: c
             else -> c
         }
         return c

@@ -100,6 +100,7 @@ bool pd_secava_identify(struct pd_game* g) {
             if (parse(g->rom + i, left < LONGEST ? left : LONGEST)) break;
         }
     }
+    g->secava = d.active;
     if (!d.active) return false;
     snprintf(g->sha1, sizeof g->sha1, "%s", d.base);
     return true;
@@ -319,6 +320,10 @@ void pd_secava_apply(struct pd_game* g) {
         else if (!strcmp(n, "pokedex.speciesInfo")) cfg.speciesInfo = v;
         else if (!strcmp(n, "pokedex.abilityNames")) cfg.abilityNames = v;
         else if (!strcmp(n, "pokedex.regionalOrder")) cfg.regionalOrder = v;
+        else if (!strcmp(n, "monIconPalettes")) cfg.monIconPalettes = v;
+        else if (!strcmp(n, "guide.trainers")) cfg.trainers = v;
+        else if (!strcmp(n, "guide.wildHeaders")) cfg.wildHeaders = v;
+        else if (!strcmp(n, "guide.altTrainers")) cfg.altTrainers[0] = v; // the first extra table (SoulGold has one)
     }
     g->cfg = &cfg;
     if (g->title) {
