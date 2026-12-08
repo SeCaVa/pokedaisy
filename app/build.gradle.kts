@@ -81,8 +81,8 @@ android {
         // Bump both for every GitHub release: the updater compares versionName
         // against the release tag (v<versionName>), Android needs versionCode to grow.
         // Fork de SeCaVa: 1.7.0.N = el PokeDaisy 1.7.0 con los cambios del fork (el actualizador compara versionName).
-        versionCode = 32
-        versionName = "1.7.0.1"
+        versionCode = 33
+        versionName = "1.7.0.2"
         // Whether this build can send crash reports at all (CrashReports.available).
         buildConfigField("boolean", "CRASHLYTICS", crashlytics.toString())
         buildConfigField("String", "SCREENSCRAPER_DEV_ID", "\"${buildSecret("screenscraper.devId", "SCREENSCRAPER_DEV_ID")}\"")
