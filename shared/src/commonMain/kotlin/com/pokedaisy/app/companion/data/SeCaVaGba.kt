@@ -143,6 +143,12 @@ object SeCaVaGba {
             "monIconPaletteTable" -> c.copy(monIconPaletteTable = v)
             "itemIconTable" -> c.copy(itemIconTable = v)
             "extraItemIconTable" -> c.copy(extraItemIconTable = v)
+            // A translation built from the hack's source (Emerald Rogue) can move RAM and the Pokédex's ROM tables too.
+            "saveBlock1Ptr" -> c.copy(saveBlock1Ptr = v)
+            "saveBlock2Ptr" -> c.copy(saveBlock2Ptr = v)
+            "pokedex.speciesInfo" -> c.pokedex?.let { c.copy(pokedex = it.copy(speciesInfo = v)) } ?: c
+            "pokedex.abilityNames" -> c.pokedex?.let { c.copy(pokedex = it.copy(abilityNames = v)) } ?: c
+            "pokedex.regionalOrder" -> c.pokedex?.let { c.copy(pokedex = it.copy(regionalOrder = v)) } ?: c
             else -> c
         }
         return c

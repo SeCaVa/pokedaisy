@@ -30,7 +30,8 @@ class TelemetrySampler {
         set(v) {
             // A hack gets the shiny marks, shiny icons and SHINY ODDS only by its hash, at its own shiny check (measured
             // headless: ShinyOdds.HACK_SHINY_BELOW); retail's config comes with its own.
-            field = v?.let(::shinyMarked)
+            // SeCaVa's translations: whatever their build moved, from their descriptor ([SeCaVaGba.applyOverrides]).
+            field = v?.let(SeCaVaGba::applyOverrides)?.let(::shinyMarked)
             unmarkedCfg = v
             activeNativeConfig = field
         }

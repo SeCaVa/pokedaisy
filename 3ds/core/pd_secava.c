@@ -29,7 +29,10 @@ static struct {
     char base[41];
     int tables;
     struct table t[MAX_TABLES];
-    uint32_t itemDescsBase; // 0 = not moved
+    uint32_t itemDescsBase, itemDescsNextBase; // 0 = not moved
+    // The rest of a build's moved fields (Emerald Rogue's, built from the hack's source), by the app's names.
+    int overrides;
+    struct { char name[25]; uint32_t value; } o[MAX_OVERRIDES];
 } d;
 
 static uint32_t u16(const uint8_t* b) { return (uint32_t) b[0] | ((uint32_t) b[1] << 8); }
@@ -56,6 +59,8 @@ static bool parse(const uint8_t* b, size_t len) {
         memcpy(name, o, 24);
         name[24] = 0;
         if (!strcmp(name, "itemDescs.base")) d.itemDescsBase = u32(o + 24);
+        else if (!strcmp(name, "itemDescs.next.base")) d.itemDescsNextBase = u32(o + 24);
+        else { memcpy(d.o[d.overrides].name, name, 25); d.o[d.overrides++].value = u32(o + 24); }
     }
     d.active = true;
     return true;
@@ -251,7 +256,7 @@ static const char** names_for(const struct pd_game* g, int kind, const char* con
 
 static struct pd_config cfg;
 static struct pd_text text;
-static struct pd_item_descs descs;
+static struct pd_item_descs descs, nextDescs;
 static char title[80];
 
 void pd_secava_apply(struct pd_game* g) {
@@ -291,10 +296,29 @@ void pd_secava_apply(struct pd_game* g) {
         if (ms) { text.mapsecs = ms; text.mapsecsCount = n; }
     }
     cfg.text = &text;
-    if (d.itemDescsBase && cfg.itemDescs) {
+    if ((d.itemDescsBase || d.itemDescsNextBase) && cfg.itemDescs) {
         descs = *cfg.itemDescs;
-        descs.base = d.itemDescsBase;
+        if (d.itemDescsBase) descs.base = d.itemDescsBase;
+        if (d.itemDescsNextBase && descs.next) {
+            nextDescs = *descs.next;
+            nextDescs.base = d.itemDescsNextBase;
+            descs.next = &nextDescs;
+        }
         cfg.itemDescs = &descs;
+    }
+    for (int i = 0; i < d.overrides; i++) {
+        const char* n = d.o[i].name;
+        uint32_t v = d.o[i].value;
+        if (!strcmp(n, "saveBlock1Ptr")) cfg.saveBlock1Ptr = v;
+        else if (!strcmp(n, "saveBlock2Ptr")) cfg.saveBlock2Ptr = v;
+        else if (!strcmp(n, "monIconTable")) cfg.monIconTable = v;
+        else if (!strcmp(n, "monIconPaletteIndices")) cfg.monIconPaletteIndices = v;
+        else if (!strcmp(n, "monIconPaletteTable")) cfg.monIconPaletteTable = v;
+        else if (!strcmp(n, "itemIconTable")) cfg.itemIconTable = v;
+        else if (!strcmp(n, "extraItemIconTable")) cfg.extraItemIconTable = v;
+        else if (!strcmp(n, "pokedex.speciesInfo")) cfg.speciesInfo = v;
+        else if (!strcmp(n, "pokedex.abilityNames")) cfg.abilityNames = v;
+        else if (!strcmp(n, "pokedex.regionalOrder")) cfg.regionalOrder = v;
     }
     g->cfg = &cfg;
     if (g->title) {
