@@ -125,6 +125,7 @@ fun gameText(code: String): GameText? = when (code) {
     UNBOUND_FR_TEXT -> UNBOUND_FR
     UNBOUND_IT_TEXT -> UNBOUND_IT
     UNBOUND_ES_TEXT -> UNBOUND_ES
+    SECAVA_ES_TEXT -> SeCaVaGba.text
     KAIZO_TEXT -> EMERALD_KAIZO
     "APSD" -> YELLOW_DE_TEXT
     "APAD", "APED" -> RED_BLUE_DE_TEXT

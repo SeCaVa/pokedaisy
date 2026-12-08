@@ -10,6 +10,7 @@
 #include "pd_library_internal.h"
 #include "pd_save.h"
 #include "pd_sha1.h"
+#include "pd_secava.h"
 #include "pd_tr.h"
 #include "pd_ui.h"
 
@@ -190,7 +191,14 @@ void pd_library_played(struct pd_library* l, int game, uint32_t now) {
 
 static void named_by_hash(struct pd_library* l, struct pd_library_game* g) {
     const struct pd_game_entry* e = g->sha1[0] ? pd_game_entry_for(g->sha1) : NULL;
-    if (e) name_from_entry(g, e);
+    // SeCaVa's Spanish translation of a hack (pd_secava.h): that hack's entry, its name in Spanish.
+    const struct pd_game_entry* es = e || !g->sha1[0] ? NULL : pd_secava_base(g->sha1) ? pd_game_entry_for(pd_secava_base(g->sha1)) : NULL;
+    if (es) {
+        name_from_entry(g, es);
+        char t[sizeof g->title];
+        snprintf(t, sizeof t, "%s (Español)", es->title);
+        snprintf(g->title, sizeof g->title, "%s", t);
+    } else if (e) name_from_entry(g, e);
     else g->hack = g->console == PD_CONSOLE_GBA && pokemon_code(g->code);
     g->named = true;
     relist(l);

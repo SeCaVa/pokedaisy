@@ -148,7 +148,7 @@ object GameTitles {
                     else GameTitleCatalog.knowsGbaCode(RomIdentity.gameCode(rom)) || RomIdentity.isGameBoy(rom)
                 val sha1 = if (worthHashing) RomIdentity.sha1(rom) else null
                 val randomized = if (sha1 != null && sha1 !in BY_SHA1 && !nds) randomizedTitle(rom, RomIdentity.gameCode(rom)) else null
-                val title = sha1?.let { BY_SHA1[it] } ?: randomized
+                val title = sha1?.let { BY_SHA1[it] } ?: randomized ?: sha1?.takeIf { !nds }?.let { secavaTitle(rom, it) }
                 Entry(rom.length(), rom.lastModified(), title, categoryOf(rom, sha1, worthHashing, randomized != null), platformOf(rom) { sha1 })
             }
             synchronized(this) { cache(context)[rom.absolutePath] = entry }
@@ -159,6 +159,19 @@ object GameTitles {
         val pruned = gone.isNotEmpty() && synchronized(this) { cache(context).keys.removeAll(gone.toSet()) }
         if (changed || pruned) save(context, synchronized(this) { HashMap(cache(context)) })
         changed
+    }
+
+    /** SeCaVa's Spanish translation of a hack ([com.pokedaisy.app.companion.data.SeCaVaGba]): the hack's name, in Spanish. */
+    private fun secavaTitle(rom: File, sha1: String): String? {
+        if (rom.length() <= 0x1000000L || RomArchive.isArchive(rom)) return null
+        val d = runCatching {
+            java.io.RandomAccessFile(rom, "r").use { f ->
+                com.pokedaisy.app.companion.data.SeCaVaGba.descriptorOfFile(sha1, f.length()) { at, len ->
+                    ByteArray(len).also { b -> f.seek(at); f.readFully(b) }
+                }
+            }
+        }.getOrNull() ?: return null
+        return BY_SHA1[d.baseSha1]?.let { "$it (Español)" }
     }
 
     /** Held for a whole [identify] pass (never by the UI thread's lookups). */

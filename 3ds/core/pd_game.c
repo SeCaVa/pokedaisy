@@ -9,6 +9,7 @@
 #include "pd_games.h"
 #include "pd_randomized.h"
 #include "pd_sha1.h"
+#include "pd_secava.h"
 
 // The configs come from gamedata/ (gamedata/targets/3ds.toml picks the fields
 // this port reads), generated with the app's: `make gamedata`.
@@ -715,6 +716,8 @@ static void identify(struct pd_game* g) {
         pd_sha1_update(&s, g->rom, g->romSize);
         pd_sha1_hex(&s, g->sha1);
     }
+    // SeCaVa's Spanish translation of a hack (pd_secava.h): from here on it is that hack.
+    if (g->romSize > 0x1000000) pd_secava_identify(g);
     g->shinyBelow = 0;
     g->retail = false;
     for (const struct pd_shiny_rom* r = pd_shiny_roms; r->sha1; r++)
@@ -827,5 +830,6 @@ void pd_game_identify(struct pd_game* g) {
     g->entry = pd_game_entry_for(g->sha1);
     if (g->entry && g->entry->language) g->language = g->entry->language;
     if (g->entry && g->entry->fieldCfg && g->cfg && !g->cfg->gb) overlay(g, g->entry->fieldCfg);
+    pd_secava_apply(g);
     pd_look_apply(g, NULL); // the game's windows until the host applies its settings
 }

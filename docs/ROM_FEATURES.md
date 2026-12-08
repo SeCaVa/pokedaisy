@@ -139,6 +139,7 @@ change to any of the places listed under "Where it's decided" updates its rows h
 | Too Many Types 2 | 1.5.2 | ✅ | ✅ | ✅ | ✅ | — | ✅ ³⁴ | — | ◐ ⁶ | — | ✅ | — | — | — | ✅ ¹⁹ | — | — | ✅ | — |
 | Ultra Violet | 1.22 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ ³⁴ | — | ✅ | ✅ | ✅ | ✅ | ✅ ¹⁵ | ✅ ¹⁸ | ✅ ¹⁹ | ✅ | ✅ | ✅ | — |
 | Unbound | 2.1.1.1, 2.1.1.1 French, 2.1.1.1 Italian (patch v7), 2.1.1.1 Spanish (v1.25, No ZA) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ ³⁴ ⁴⁰ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ ¹⁶ | — | ✅ ¹⁹ | ✅ | ✅ ³³ | ✅ | — |
+| SeCaVa's Spanish translations ⁷⁶ | Unbound 1.35 (both builds), Radical Red 1.09, Odyssey 0.29, Ghost Grey 1.08, Lazarus 1.1, and later ones carrying their descriptor | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ |
 | Wishes of Tomorrow | 1.2.6 | — | ✅ ²¹ | ✅ ²¹ | ✅ ²¹ | — | — | — | — | — | — ²¹ | — | — | — | — | — | — | ◐ ³⁶ | — |
 | Crestfall | 2.0.0 ⁷⁴ | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | Petalburg Dynasty | 1.11.1 ⁷⁴ | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
@@ -1457,3 +1458,10 @@ Hacks that are not in the table have no DEX, CARD or GUIDE yet. The MAP tab draw
     or opened another Pokémon's page; from 72 on each took, so Gen 5 waits 75 frames (`Layout.partySettle`). Singles only
     (a double's screen has two sides). White 2, the ports, the Redux builds and Boundless weren't switched headless: their
     battle and party code is Black 2's (Boundless's new game has one Pokémon). Black / White: not yet.
+76. SeCaVa's Spanish translations of GBA hacks (2026-12-08, this fork; `SeCaVaGba.kt`, `3ds/core/pd_secava.c`): each one
+    plays as the English hack it's built on, with that hack's row here in every column. The Poller (and the 3DS core) swaps
+    the ROM's SHA-1 for the base hack's: a published version by its own SHA-1 (`SECAVA_GBA_PUBLISHED`, written by the
+    translation tools), a newer one by a descriptor inside the ROM (magic `SeCaVa-PokeDaisy`, 4-aligned, found during the
+    hash pass): the base SHA-1, the version, where the Spanish name tables are and a few config overrides (Unbound's
+    moved item descriptions). Names come from those tables over the base hack's (`SECAVA_ES_TEXT`), the language is
+    Spanish. Checked on the 3DS core against all six published ROMs (titles, species, items, moves).

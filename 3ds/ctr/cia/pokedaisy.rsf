@@ -3,8 +3,8 @@
 # (and svcBackdoor, which Luma3DS asks of a process before its own kernel calls that flush the instruction cache), and
 # the picture is drawn on the New 3DS's cores 2 and 3. Added here: mcu::HWC (the battery). The rest is the usual homebrew set.
 BasicInfo:
-  Title                   : PokeDaisy
-  ProductCode             : CTR-H-PDSY
+  Title                   : SeCaVa PokeDaisy
+  ProductCode             : CTR-H-SCPD
   Logo                    : Homebrew
 
 RomFs:
@@ -12,7 +12,7 @@ RomFs:
 
 TitleInfo:
   Category                : Application
-  UniqueId                : 0xFD417  # a homebrew id (0xF8000-0xFFFFF) of its own
+  UniqueId                : 0xFD5CA  # a homebrew id (0xF8000-0xFFFFF) of its own: this fork installs beside the official app
 
 Option:
   UseOnSD                 : true

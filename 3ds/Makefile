@@ -213,6 +213,7 @@ tables:
 	python3 tools/gen_icon.py
 	python3 tools/gen_icons.py
 	python3 tools/gen_save_tables.py
+	python3 tools/gen_secava.py
 
 # The repo is mounted whole: the build needs third_party/mgba next to 3ds/.
 3ds:
