@@ -18,6 +18,10 @@ void pd_secava_apply(struct pd_game* g);
 // The English hack's SHA-1 for a published translation's own (the library's names), else NULL.
 const char* pd_secava_base(const char* sha1);
 
+// One byte of the ROMs' Western charset as UTF-8 (shared with pd_hyper_emerald.c), NULL when it isn't text.
+#include <stdint.h>
+const char* pd_secava_glyph(uint8_t c);
+
 struct pd_secava_published { const char* sha1; const char* descriptor; };
 extern const struct pd_secava_published pd_secava_published[];
 

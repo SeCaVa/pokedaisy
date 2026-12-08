@@ -4046,6 +4046,41 @@ val NATIVE_HNS_LEGENDS_M8_1B = NATIVE_HNS_LEGENDS.copy(
     itemDescs = ItemDescTable(0x087941F0L, 0x2C, -8, count = 901),
 )
 
+// ---- gamedata/gen3/hacks/hyper_emerald.toml ----
+
+// Pokémon Hyper Emerald: Lost Artifacts v5.7 with Nn-Exe's QoL patch v2.0 (BPEE, 32 MB, sha1 fb949e02…): the base of
+// SeCaVa's Spanish translation (SeCaVaGba). Retail Emerald edited in place like Lost Artifacts v5.7 bugfix 2, which the
+// official kit reads (kits/official/hyper-emerald/kit.toml), but the QoL patch moved its tables again: each kit address
+// was found in this build by the words at the same places in the code (98% of its first 7 MB is the same word for
+// word; every kit address's references agreed, 1 to 271 of them). RAM is retail Emerald's (the pools that load it are
+// retail's words); its party Pokémon are plaintext, which decodePartyMon reads when the checksum doesn't hold (a
+// headless dump of a save on its first route: CHARMANDER Lv11 at gPlayerParty). Its names, types, moves and chart are
+// read from the ROM when it starts (HyperEmerald.kt): 1,400 species to Gen 9, 985 moves, 512 items, FAIRY as type 23.
+val NATIVE_HYPER_EMERALD = NATIVE_EMERALD.copy(
+    monIconTable = 0x09AD4A00L,
+    monIconPaletteIndices = 0x09AD6000L,
+    itemIconTable = 0x08FCBFF4L,
+    itemDescs = vanillaItems(0x08FC2C7CL),
+    pokedex = POKEDEX_EMERALD.copy(
+        entries = 0x09C1EB64L,
+        frontPics = 0x09AC9A00L,
+        palettes = 0x09ACF200L,
+        speciesInfo = 0x09AC0000L,
+        speciesToNational = 0x09AED080L,
+        abilityNames = 0x09A10190L,
+        footprints = 0x09AEB500L,
+        regionalOrder = 0x09AEDB80L,
+        evolutions = 0x09ADA200L,
+        tmhmLearnsets = 0x09AF2300L,
+    ),
+    guideTables = GUIDE_TABLES_EMERALD.copy(
+        trainers = 0x090019F8L,
+        learnsets = 0x09AF0D00L,
+        wildHeaders = 0x09E56200L,
+        mapGroups = 0x08A54698L,
+    ),
+)
+
 // ---- gamedata/gen3/hacks/imperium.toml ----
 
 // Pokémon Emerald Imperium v1.3.1 - BPEE, 32 MB, pokeemerald-expansion 1.10.0 (its
@@ -6530,6 +6565,7 @@ internal fun kitBaseConfig(key: String): NativeConfig? = when (key) {
     "hns_legends" -> NATIVE_HNS_LEGENDS
     "heart_and_soul_de" -> NATIVE_HEART_AND_SOUL_DE
     "hns_legends_m8_1b" -> NATIVE_HNS_LEGENDS_M8_1B
+    "hyper_emerald" -> NATIVE_HYPER_EMERALD
     "imperium" -> NATIVE_IMPERIUM
     "lazarus" -> NATIVE_LAZARUS
     "mariomon_v1_5_1" -> NATIVE_MARIOMON_V1_5_1
@@ -6668,6 +6704,7 @@ internal val KIT_BASE_KEYS: List<String> = listOf(
     "hns_legends",
     "heart_and_soul_de",
     "hns_legends_m8_1b",
+    "hyper_emerald",
     "imperium",
     "lazarus",
     "mariomon_v1_5_1",

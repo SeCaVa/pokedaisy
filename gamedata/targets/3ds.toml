@@ -501,6 +501,13 @@ name = 'EMERALD_KAIZO'
 parts = ['ram', 'foes', 'dex', 'card', 'guide', 'battle', 'icons', 'engine', 'boxes', 'dexsec']
 values = { partyMenu = 0x0203CEC8 }
 
+# Hyper Emerald: retail Emerald edited in place, its names and tables read from its ROM (pd_hyper_emerald.c). PARTY,
+# BATTLE and icons; the DEX and GUIDE join once they're checked against a save.
+[config.hyper_emerald]
+name = 'HYPER_EMERALD'
+parts = ['ram', 'foes', 'battle', 'icons', 'engine', 'boxes']
+values = { partyMenu = 0x0203CEC8 }
+
 [config.glazed]
 name = 'GLAZED'
 parts = ['ram', 'foes', 'dex', 'card', 'guide', 'battle', 'icons', 'engine', 'boxes', 'dexsec']

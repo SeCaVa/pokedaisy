@@ -107,7 +107,7 @@ bool pd_secava_identify(struct pd_game* g) {
 }
 
 // The ROM's Western charset (the translations' text), to UTF-8.
-static const char* glyph(uint8_t c) {
+const char* pd_secava_glyph(uint8_t c) {
     static char one[2];
     static const char* const LATIN[] = {
         "À", "Á", "Â", "Ç", "È", "É", "Ê", "Ë", "Ì", NULL, "Î", "Ï", "Ò", "Ó", "Ô", "Œ", "Ù", "Ú", "Û", "Ñ", "ß",
@@ -201,7 +201,7 @@ static const char* name_at(const struct pd_game* g, uint32_t addr, int max) {
     bool letter = false, ended = false;
     for (int i = 0; i < max && (size_t) i < avail; i++) {
         if (s[i] == 0xFF) { ended = true; break; }
-        const char* c = glyph(s[i]);
+        const char* c = pd_secava_glyph(s[i]);
         if (!c) return NULL;
         size_t l = strlen(c);
         if (n + l + 1 > sizeof out) return NULL;
@@ -215,6 +215,13 @@ static const char* name_at(const struct pd_game* g, uint32_t addr, int max) {
     out[n] = 0;
     if (!ended || !n || !letter) return NULL;
     return keep(out, n);
+}
+
+// Hyper Emerald's font moved its glyphs: its 0x03 (the charset's Â) draws Á, which the translation writes there.
+#define HYPER_EMERALD "fb949e029125f05960bbf14cd244165f56830d6a"
+static void fix_hyper_emerald(char* s) {
+    for (; *s; s++)
+        if ((unsigned char) s[0] == 0xC3 && (unsigned char) s[1] == 0x82) s[1] = (char) 0x81;
 }
 
 // One kind's names by id over the base's (count names, ids past it grow the array).
@@ -247,6 +254,7 @@ static const char** names_for(const struct pd_game* g, int kind, const char* con
             if (t->flags & 1) nm = name_at(g, u32(f), 40);
             else if ((t->flags & 2) && (f[3] == 0x08 || f[3] == 0x09) && !f[4] && !f[5] && !f[6] && !f[7]) nm = name_at(g, u32(f), 40);
             else nm = name_at(g, e + (uint32_t) t->nameOff, t->maxLen);
+            if (nm && !strcmp(d.base, HYPER_EMERALD)) fix_hyper_emerald((char*) nm);
             if (nm) out[id] = nm;
         }
         free(seen);

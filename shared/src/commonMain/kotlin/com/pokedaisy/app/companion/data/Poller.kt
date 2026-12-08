@@ -39,6 +39,8 @@ class TelemetrySampler {
     // marked one is a copy.
     private var unmarkedCfg: NativeConfig? = null
     private var mappedText: HackText? = null
+    // Hyper Emerald's own names (HyperEmerald.read), read from the ROM once.
+    private var hyperEmeraldText: HackText? = null
     private var localizedQuetzal: QuetzalGermanText? = null
     private var localizedSoulGoldMoves: Map<Int, MoveInfo>? = null
 
@@ -444,6 +446,8 @@ class TelemetrySampler {
                 kind.usesMappedExpansion -> mappedText
                 base === NATIVE_MODERN_EMERALD ->
                     ModernEmerald.text(runCatching { ModernEmerald.read(reader, base) }.getOrDefault(ModernEmerald.Settings()))
+                base === NATIVE_HYPER_EMERALD ->
+                    hyperEmeraldText ?: runCatching { HyperEmerald.read(reader) }.getOrNull()?.also { hyperEmeraldText = it }
                 else -> emeraldHackFor(base)
             }
             // A kit's own names ([kitText]) in place of the base game's hack text.
@@ -785,6 +789,8 @@ class TelemetrySampler {
                 // Epsilon Emerald: a gcc pokeemerald on Emerald's ids with an expansion battle engine (EpsilonEmerald).
                 EpsilonEmerald.V1_0_0_SHA1 -> { kind = GameKind.EMERALD; nativeCfg = NATIVE_EPSILON_EMERALD }
                 EpsilonEmerald.V1_0_3_SHA1 -> { kind = GameKind.EMERALD; nativeCfg = NATIVE_EPSILON_EMERALD_V1_0_3 }
+                // Hyper Emerald (Lost Artifacts v5.7 + QoL v2.0): retail Emerald edited in place, its tables read from the ROM.
+                HyperEmerald.V2_0_SHA1 -> { kind = GameKind.EMERALD; nativeCfg = NATIVE_HYPER_EMERALD }
                 else -> {
                     kind = GameKind.EMERALD
                     unsupportedRom(reader, code, size, hash, "unrecognized Emerald-based ROM hack " +
@@ -1492,6 +1498,8 @@ class TelemetrySampler {
 
         // Pokémon Epsilon Emerald (pokemerrp; BPEE, 32 MB, closed): NATIVE_EPSILON_EMERALD (EpsilonEmerald).
         const val EPSILON_EMERALD_V1_0_0_SHA1 = "8decf0571ba3f17d31c76168346e240a14e248ce"
+        // Pokémon Hyper Emerald: Lost Artifacts v5.7 bugfix 2 with Nn-Exe's QoL patch v2.0 (NATIVE_HYPER_EMERALD, HyperEmerald).
+        const val HYPER_EMERALD_V2_0_SHA1 = "fb949e029125f05960bbf14cd244165f56830d6a"
         // v1.0.3 (the author's BPS over retail Emerald): NATIVE_EPSILON_EMERALD_V1_0_3.
         const val EPSILON_EMERALD_V1_0_3_SHA1 = "fec5d3190cf396fa21d4bed815f088289501a78d"
 
@@ -1721,7 +1729,7 @@ class TelemetrySampler {
             RECHARGED_YELLOW_V1_9_7_SHA1,
             RECHARGED_EMERALD_V2_2_5_SHA1, RECHARGED_EMERALD_V2_2_8_SHA1, RECHARGED_EMERALD_REBALANCED_V2_2_8_SHA1,
             ModernEmerald.V3_6_SHA1,
-            EpsilonEmerald.V1_0_0_SHA1, EpsilonEmerald.V1_0_3_SHA1,
+            EpsilonEmerald.V1_0_0_SHA1, EpsilonEmerald.V1_0_3_SHA1, HYPER_EMERALD_V2_0_SHA1,
             MARIOMON_V1_2_1_SHA1, MARIOMON_V1_2_2_SHA1, MARIOMON_V1_3_SHA1, MARIOMON_V1_5_1_Anniversary_SHA1,
             MARIOMON_V1_5_2_Anniversary_SHA1,
             GS_CHRONICLES_V2_7_6_SHA1,

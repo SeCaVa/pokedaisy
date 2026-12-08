@@ -1,0 +1,36 @@
+# Gen 3 configs (hacks). The format and the commands: gamedata/README.md.
+
+# Pokémon Hyper Emerald: Lost Artifacts v5.7 with Nn-Exe's QoL patch v2.0 (BPEE, 32 MB, sha1 fb949e02…): the base of
+# SeCaVa's Spanish translation (SeCaVaGba). Retail Emerald edited in place like Lost Artifacts v5.7 bugfix 2, which the
+# official kit reads (kits/official/hyper-emerald/kit.toml), but the QoL patch moved its tables again: each kit address
+# was found in this build by the words at the same places in the code (98% of its first 7 MB is the same word for
+# word; every kit address's references agreed, 1 to 271 of them). RAM is retail Emerald's (the pools that load it are
+# retail's words); its party Pokémon are plaintext, which decodePartyMon reads when the checksum doesn't hold (a
+# headless dump of a save on its first route: CHARMANDER Lv11 at gPlayerParty). Its names, types, moves and chart are
+# read from the ROM when it starts (HyperEmerald.kt): 1,400 species to Gen 9, 985 moves, 512 items, FAIRY as type 23.
+[config.hyper_emerald]
+base = 'emerald'
+monIconTable = 0x09AD4A00
+monIconPaletteIndices = 0x09AD6000
+itemIconTable = 0x08FCBFF4
+itemDescs = { preset = 'vanilla', base = 0x08FC2C7C }
+
+[config.hyper_emerald.pokedex]
+base = 'POKEDEX_EMERALD'
+entries = 0x09C1EB64
+frontPics = 0x09AC9A00
+palettes = 0x09ACF200
+speciesInfo = 0x09AC0000
+speciesToNational = 0x09AED080
+abilityNames = 0x09A10190
+footprints = 0x09AEB500
+regionalOrder = 0x09AEDB80
+evolutions = 0x09ADA200
+tmhmLearnsets = 0x09AF2300
+
+[config.hyper_emerald.guideTables]
+base = 'GUIDE_TABLES_EMERALD'
+trainers = 0x090019F8
+learnsets = 0x09AF0D00
+wildHeaders = 0x09E56200
+mapGroups = 0x08A54698

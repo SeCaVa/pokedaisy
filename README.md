@@ -24,7 +24,7 @@ dispositivo tiene una sola).
 - Si activas el **modo Nuzlocke** de la traducción, la pestaña NUZLOCKE enseña el de tu partida (las zonas ya usadas y
   sus reglas) y el Nuzlocke propio de PokeDaisy se apaga para que no choquen.
 - Las traducciones públicas de **GBA** de SeCaVa se reconocen: Pokémon Unbound (con y sin las Megaevoluciones nuevas),
-  Radical Red, Odyssey, Ghost Grey, Lazarus, Emerald Rogue y SoulGold. Cada una funciona como el hack en inglés del que sale, con todo lo que
+  Radical Red, Odyssey, Ghost Grey, Lazarus, Emerald Rogue, SoulGold y Hyper Emerald. Cada una funciona como el hack en inglés del que sale, con todo lo que
   PokeDaisy tiene para ese hack, y el acompañante enseña los nombres de Pokémon, movimientos, objetos y lugares en
   castellano, leídos de tu ROM. Las versiones ya publicadas se reconocen por su archivo; las siguientes llevan su ficha
   dentro de la ROM y funcionarán sin actualizar este fork.

@@ -93,6 +93,7 @@ change to any of the places listed under "Where it's decided" updates its rows h
 | Elite Redux | 2.65.3b, 2.65.4.1b | ✅ | ✅ ¹⁰ | ✅ ¹⁰ | ✅ | — | — | — | ✅ ¹⁰ | ✅ ¹⁰ | ✅ ¹⁰ | — ¹⁰ | n/a ¹⁵ | — | ✅ ¹⁹ | — | — | ✅ | — |
 | Emerald Imperium | 1.3.1 | ✅ | ✅ | ✅ | ✅ | — | ✅ ³⁴ | ✅ | ✅ | ✅ | ✅ | ✅ | — | ✅ ¹⁸ | ✅ ¹⁹ | — | ✅ ³³ | ✅ | — |
 | Emerald Kaizo | 2.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ ⁴ ³⁴ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ ¹⁵ | ✅ ¹⁸ | ✅ ¹⁹ | ✅ | ✅ | ✅ | — |
+| Hyper Emerald ⁷⁷ | LA v5.7 + QoL v2.0 (English) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | Emerald Legacy | 1.1.4 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ ³⁴ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ ¹⁵ | ✅ ¹⁸ | ✅ ¹⁹ | ✅ ³³ | ✅ ³³ | ✅ | — |
 | Emerald Rogue | 2.2.1-EX | ✅ | — | — | — | — | — | — | ◐ ⁶ | — | — | — | — | — | — | — | — | ✅ | — |
 | Emerald Seaglass | 3.0 | ✅ | ✅ | ✅ | ✅ | — | ✅ ³⁴ | — | ✅ | ✅ | ✅ | ✅ | — | — | ✅ ¹⁹ | — | — | ✅ | — |
@@ -139,7 +140,7 @@ change to any of the places listed under "Where it's decided" updates its rows h
 | Too Many Types 2 | 1.5.2 | ✅ | ✅ | ✅ | ✅ | — | ✅ ³⁴ | — | ◐ ⁶ | — | ✅ | — | — | — | ✅ ¹⁹ | — | — | ✅ | — |
 | Ultra Violet | 1.22 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ ³⁴ | — | ✅ | ✅ | ✅ | ✅ | ✅ ¹⁵ | ✅ ¹⁸ | ✅ ¹⁹ | ✅ | ✅ | ✅ | — |
 | Unbound | 2.1.1.1, 2.1.1.1 French, 2.1.1.1 Italian (patch v7), 2.1.1.1 Spanish (v1.25, No ZA) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ ³⁴ ⁴⁰ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ ¹⁶ | — | ✅ ¹⁹ | ✅ | ✅ ³³ | ✅ | — |
-| SeCaVa's Spanish translations ⁷⁶ | Unbound 1.35 (both builds), Radical Red 1.09, Odyssey 0.29, Ghost Grey 1.08, Lazarus 1.1, Emerald Rogue 0.68, SoulGold 0.996, and later ones carrying their descriptor | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ |
+| SeCaVa's Spanish translations ⁷⁶ | Unbound 1.35 (both builds), Radical Red 1.09, Odyssey 0.29, Ghost Grey 1.08, Lazarus 1.1, Emerald Rogue 0.68, SoulGold 0.996, Hyper Emerald 0.56, and later ones carrying their descriptor | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ | ⁷⁶ |
 | Wishes of Tomorrow | 1.2.6 | — | ✅ ²¹ | ✅ ²¹ | ✅ ²¹ | — | — | — | — | — | — ²¹ | — | — | — | — | — | — | ◐ ³⁶ | — |
 | Crestfall | 2.0.0 ⁷⁴ | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | Petalburg Dynasty | 1.11.1 ⁷⁴ | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
@@ -1471,4 +1472,15 @@ Hacks that are not in the table have no DEX, CARD or GUIDE yet. The MAP tab draw
     and the guide's `trainers`, `altTrainers`, `wildHeaders` and `mapGroups`. The translations name the Pokédex's probe
     category and the guide's probe trainer in Spanish, so those name checks are skipped for them (the descriptor proves the
     tables; the other checks still run). Checked on the 3DS core against all eight published ROMs (titles, species, items,
-    moves), and Rogue's and SoulGold's party, money, bag, DEX and GUIDE from headless dumps.
+    moves), and Rogue's and SoulGold's party, money, bag, DEX and GUIDE from headless dumps. Hyper Emerald's translation
+    writes 0x03 for Á (the hack's font moved that glyph, which the charset reads as Â): its names swap one for the other.
+77. Hyper Emerald (Lost Artifacts v5.7 with Nn-Exe's QoL patch v2.0, the English build SeCaVa's translation stands on;
+    2026-12-08, this fork; `HyperEmerald.kt`, `gamedata/gen3/hacks/hyper_emerald.toml`, `3ds/core/pd_hyper_emerald.c`):
+    retail Emerald edited in place, so retail's RAM (plaintext party records, which `decodePartyMon` already reads), its
+    tables moved past 0x09A00000. Its species (1,408 ids), moves (986), items, types, gender ratios and place names are
+    read from the ROM when it starts, at the official kit's tables moved to this build (found through bugfix 2's literal
+    pools). Its type chart isn't retail's list (blank here): a 19 x 19 byte matrix at 0x09D76E88, FAIRY as row and column
+    18, which is type 23 everywhere else. PARTY, BAG, BATTLE, DEX (icons, pictures, entries, evolutions, TM learnsets) and
+    GUIDE's HERE / NEXT BOSS tables come from its config; the columns above aren't checked headless yet, so they stay off.
+    The 3DS core reads the same tables (names, types, moves, chart, places; checked with the ROM) for PARTY, BATTLE and
+    the icons; its DEX and GUIDE wait for a check against a save.

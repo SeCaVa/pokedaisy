@@ -172,6 +172,8 @@ object SeCaVaGba {
         text?.let { return it }
         val byKind = HashMap<Int, MutableMap<Int, String>>()
         for (t in d.tables) byKind.getOrPut(t.kind) { HashMap() }.putAll(read(reader, size, t))
+        // Hyper Emerald's font moved its glyphs: its 0x03 (the charset's Â) draws Á, which the translation writes there.
+        if (d.baseSha1 == HyperEmerald.V2_0_SHA1) for (m in byKind.values) m.replaceAll { _, v -> v.replace('Â', 'Á') }
         val natures = byKind[Kind.NATURES.id]?.let { m -> (0 until 25).map { m[it] ?: "" } }?.takeIf { l -> l.all { it.isNotEmpty() } }
         val g = GameText(
             { baseSpecies + byKind[Kind.SPECIES.id].orEmpty() }, { byKind[Kind.MOVES.id].orEmpty() },

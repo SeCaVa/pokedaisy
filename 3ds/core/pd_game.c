@@ -9,6 +9,7 @@
 #include "pd_games.h"
 #include "pd_randomized.h"
 #include "pd_sha1.h"
+#include "pd_hyper_emerald.h"
 #include "pd_secava.h"
 
 // The configs come from gamedata/ (gamedata/targets/3ds.toml picks the fields
@@ -495,6 +496,9 @@ static const struct known_rom KNOWN_ROMS[] = {
      PD_GUIDE_NONE},
     {"cbd71af65ee3dcd53280a6a12014bfb11e8f626a", &PD_CONFIG_EMERALD_LEGACY, PD_GAME_EMERALD, "Pokémon Emerald Legacy",
      PD_GUIDE_EMERALD_LEGACY},
+    // Read from its ROM when it starts (pd_hyper_emerald.c).
+    {"fb949e029125f05960bbf14cd244165f56830d6a", &PD_CONFIG_HYPER_EMERALD, PD_GAME_EMERALD, "Pokémon Hyper Emerald",
+     PD_GUIDE_NONE},
     {"a7c4e34fafb53f2d5283eb6d43dad285c0dd40a8", &PD_CONFIG_EMERALD_KAIZO, PD_GAME_EMERALD, "Pokémon Emerald Kaizo",
      PD_GUIDE_EMERALD_KAIZO},
     {"e10105d8544469c6a11ca2cf510289981df3c3b0", &PD_CONFIG_GLAZED, PD_GAME_EMERALD, "Pokémon Glazed",
@@ -830,6 +834,7 @@ void pd_game_identify(struct pd_game* g) {
     g->entry = pd_game_entry_for(g->sha1);
     if (g->entry && g->entry->language) g->language = g->entry->language;
     if (g->entry && g->entry->fieldCfg && g->cfg && !g->cfg->gb) overlay(g, g->entry->fieldCfg);
+    pd_hyper_emerald_apply(g); // its own names and tables, under a translation's
     pd_secava_apply(g);
     pd_look_apply(g, NULL); // the game's windows until the host applies its settings
 }
