@@ -130,7 +130,9 @@ add_custom_command(
     OUTPUT pokedaisy.smdh
     COMMAND ${SMDHTOOL} --create "${PD_TITLE}" "Gen 3 Pokemon companion" "SeCaVa"
             "${CMAKE_CURRENT_SOURCE_DIR}/icon.png" pokedaisy.smdh
-    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/icon.png")
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/icon.png"
+    # The title's apostrophe needs the arguments quoted for the shell make runs.
+    VERBATIM)
 
 add_custom_command(
     OUTPUT pokedaisy.3dsx
