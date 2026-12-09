@@ -119,16 +119,16 @@ pd_mgba_renames(pokedaisy.elf)
 target_link_options(pokedaisy.elf PRIVATE -flto=auto -O3 -Wl,--wrap=free -Wl,--wrap=jitHostAllocCode -Wl,--wrap=svcCreateThread)
 
 if(PD_DEV)
-    set(PD_TITLE "PokeDaisy [DEV]")
+    set(PD_TITLE "SeCaVa's PokeDaisy [DEV]")
 else()
-    set(PD_TITLE "PokeDaisy")
+    set(PD_TITLE "SeCaVa's PokeDaisy")
 endif()
 find_program(SMDHTOOL smdhtool HINTS "$ENV{DEVKITPRO}/tools/bin" /opt/devkitpro/tools/bin)
 find_program(3DSXTOOL_BIN 3dsxtool HINTS "$ENV{DEVKITPRO}/tools/bin" /opt/devkitpro/tools/bin)
 
 add_custom_command(
     OUTPUT pokedaisy.smdh
-    COMMAND ${SMDHTOOL} --create "${PD_TITLE}" "Gen 3 Pokemon companion" "PokeDaisy"
+    COMMAND ${SMDHTOOL} --create "${PD_TITLE}" "Gen 3 Pokemon companion" "SeCaVa"
             "${CMAKE_CURRENT_SOURCE_DIR}/icon.png" pokedaisy.smdh
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/icon.png")
 

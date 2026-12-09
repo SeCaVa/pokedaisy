@@ -3,7 +3,7 @@ title: Supported games
 summary: Which games the companion can read, how to check your ROM, and what happens with a hack or version PokeDaisy doesn't know.
 section: help
 order: 1
-keywords: [randomizer, randomized, randomiser, universal randomizer, upr, upr zx, nds, nintendo ds, platinum, heartgold, soulsilver, black, unova, gen 5, purered, pureblue, purergb, compatibility, compatible, rom hack, hacks, version, sha1, sha-1, checksum, unsupported, best effort, partially supported, request]
+keywords: [secava, spanish translation, traducción, español, castellano, randomizer, randomized, randomiser, universal randomizer, upr, upr zx, nds, nintendo ds, platinum, heartgold, soulsilver, black, unova, gen 5, purered, pureblue, purergb, compatibility, compatible, rom hack, hacks, version, sha1, sha-1, checksum, unsupported, best effort, partially supported, request]
 ---
 
 Any GBA, Game Boy or DS game plays in PokeDaisy. "Supported" is about the companion on the bottom screen: to show your party, bag, map and battles, it has to know exactly which game you're running and where that game keeps its data. A game it doesn't know still plays fine on the top screen; the companion shows a notice instead of your party.
@@ -108,6 +108,7 @@ They play from a decrypted `.3ds` or `.cci` dump of your own cart. The companion
 | Super Mariomon | 1.2.1 to 1.3, 1.5.1 and 1.5.2 |
 | Pokémon Modern Emerald | 3.6 (types follow the settings you picked when you started your game) |
 | Pokémon Epsilon Emerald | 1.0.0 and 1.0.3 (a save from Emerald keeps working in both) |
+| Pokémon Hyper Emerald | Lost Artifacts v5.7 with the QoL patch v2.0, in English |
 | Pokémon Elite Redux | 2.65.3b and 2.65.4.1b |
 | Pokémon Team Rocket Edition: Dragonsden Version | 1.5, and the 2026 edition's 3.0.9 and 3.1 in Spanish (its START menu shows the version) |
 | Pokémon Wishes of Tomorrow | 1.2.6 |
@@ -122,6 +123,8 @@ They play from a decrypted `.3ds` or `.cci` dump of your own cart. The companion
 | Pokémon SoulGold | 1.1.4, three builds of 1.2, and two of 1.2.1 |
 | Pokémon SoulGold | v1.2 German Alpha 1 (party, bag, battle information, place names and in-game PC) |
 | Pokémon R.O.W.E. | 2.1.9.1 Experimental |
+
+**SeCaVa's Spanish translations** of these GBA hacks are read too, in this fork of PokeDaisy: Pokémon Unbound (both builds, with and without the new Mega Evolutions), Radical Red, Odyssey, Ghost Grey, Lazarus, Emerald Rogue, SoulGold and Hyper Emerald. Each one plays as the English hack it's made from, with every tab that hack has, and the companion shows the translation's own names for Pokémon, moves, items and places, read from your ROM. The library calls it by the hack's name with "(Español)" after it. The versions already out are known by their file; from the next ones on, each translation carries a small description of itself inside the ROM, so a new version works without updating the app.
 
 Not every game gets every tab yet. Some hacks have the guide's live pages only, a few have no guide, and battle panes in many hacks haven't been checked in every kind of battle. The full table, tab by tab, is on the [compatibility page](https://pokedaisy.com/compatibility/).
 

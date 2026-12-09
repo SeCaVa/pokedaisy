@@ -30,7 +30,8 @@ class TelemetrySampler {
         set(v) {
             // A hack gets the shiny marks, shiny icons and SHINY ODDS only by its hash, at its own shiny check (measured
             // headless: ShinyOdds.HACK_SHINY_BELOW); retail's config comes with its own.
-            field = v?.let(::shinyMarked)
+            // SeCaVa's translations: whatever their build moved, from their descriptor ([SeCaVaGba.applyOverrides]).
+            field = v?.let(SeCaVaGba::applyOverrides)?.let(::shinyMarked)
             unmarkedCfg = v
             activeNativeConfig = field
         }
@@ -38,6 +39,8 @@ class TelemetrySampler {
     // marked one is a copy.
     private var unmarkedCfg: NativeConfig? = null
     private var mappedText: HackText? = null
+    // Hyper Emerald's own names (HyperEmerald.read), read from the ROM once.
+    private var hyperEmeraldText: HackText? = null
     private var localizedQuetzal: QuetzalGermanText? = null
     private var localizedSoulGoldMoves: Map<Int, MoveInfo>? = null
 
@@ -46,13 +49,19 @@ class TelemetrySampler {
         ShinyOdds.HACK_SHINY_BELOW[romSha1]?.takeIf { c.shinyBelow == 0 }?.let { c.copy(shinyBelow = it) } ?: c
 
     // English Unbound reads through a fallback config (nativeCfg stays null): that one marked too.
-    private val unboundCfg: NativeConfig get() = shinyMarked(NATIVE_UNBOUND_WITH_DEX)
+    // A translation's build that moved a table Unbound's config points at says so ([SeCaVaGba.applyOverrides]).
+    private val unboundCfg: NativeConfig get() = shinyMarked(SeCaVaGba.applyOverrides(NATIVE_UNBOUND_WITH_DEX))
     // The ROM's masked SHA-1 once detect() has hashed it (for the hacks' shiny check), and whether its code is the FireRed
     // engine's (BPR* / BPG*: gEnemyParty right before gPlayerParty where a config doesn't name it).
     private var romSha1: String? = null
     private var fireRedEngine = false
 
-    private fun romHash(reader: MemoryReader, size: Long): String = sha1HexChunked(reader, 0x08000000L, size).also { romSha1 = it }
+    // One of SeCaVa's Spanish translations ([SeCaVaGba]) hashes as the English hack it stands on, so it runs as that hack.
+    private fun romHash(reader: MemoryReader, size: Long): String {
+        var magicAt: Long? = null
+        val own = sha1HexChunked(reader, 0x08000000L, size) { chunk, off -> if (magicAt == null) magicAt = SeCaVaGba.findMagic(chunk, off) }
+        return (SeCaVaGba.identify(reader, own, magicAt) ?: own).also { romSha1 = it }
+    }
     // A Game Boy game's (Gen 1) addresses instead of [nativeCfg].
     private var gen1Cfg: Gen1Config? = null
     // A Game Boy Color game's (Gen 2) addresses instead.
@@ -393,7 +402,8 @@ class TelemetrySampler {
                 detect(reader)
                 // A game kit (docs/plans/game-kits.md) for a game the app's own support leaves out, or a blocked one: the
                 // kit's own data, never the built-in support the block holds back (kitBaseConfig has no blocked config).
-                val listed = BlockedGames.forSha1(romSha1)
+                // SeCaVa's translation of a blocked hack ([SeCaVaGba]): his own open work, never blocked (his call, 2026-12-08).
+                val listed = BlockedGames.forSha1(romSha1).takeIf { SeCaVaGba.active == null }
                 if (!((listed != null || unsupportedHackLabel != null || beCode != null) && useKit(reader))) listed?.let(::block)
             }
             if (beCode != null) {
@@ -406,7 +416,7 @@ class TelemetrySampler {
                 PokedexSource.romChanged()
                 moveWatch.reset()
                 // A DS cart: its text's language once NdsArt has read it (it applies it itself when it lands later), else the header's.
-                (nativeCfg?.language ?: gen1Cfg?.language ?: NdsArt.names?.takeIf { kind?.isDsGame == true }?.language
+                ((if (SeCaVaGba.active != null) 'S' else null) ?: nativeCfg?.language ?: gen1Cfg?.language ?: NdsArt.names?.takeIf { kind?.isDsGame == true }?.language
                     ?: dsLanguage)?.let { com.pokedaisy.app.companion.i18n.L10n.applyGameLanguage(it) }
                 RomItemText.use(itemTable(reader))
                 RomMissionText.clear()
@@ -436,6 +446,8 @@ class TelemetrySampler {
                 kind.usesMappedExpansion -> mappedText
                 base === NATIVE_MODERN_EMERALD ->
                     ModernEmerald.text(runCatching { ModernEmerald.read(reader, base) }.getOrDefault(ModernEmerald.Settings()))
+                base === NATIVE_HYPER_EMERALD ->
+                    hyperEmeraldText ?: runCatching { HyperEmerald.read(reader) }.getOrNull()?.also { hyperEmeraldText = it }
                 else -> emeraldHackFor(base)
             }
             // A kit's own names ([kitText]) in place of the base game's hack text.
@@ -450,6 +462,8 @@ class TelemetrySampler {
             // A DS cart: its own text's language (NdsArt.names: a French Sacred Gold is an IPKE HeartGold, GitHub #230).
             romLanguage = nativeCfg?.language ?: gen1Cfg?.language ?: gen2Cfg?.language ?: NdsArt.names?.takeIf { kind?.isDsGame == true }?.language ?: dsLanguage ?: 'E'
             romGameCode = nativeCfg?.gameCode ?: gen1Cfg?.gameCode ?: gen2Cfg?.gameCode ?: dsGameCode
+            // SeCaVa's Spanish translations: the English hack's tables with the names read from the ROM itself.
+            if (SeCaVaGba.active != null) useSeCaVaText(reader)
             if (kind.usesMappedExpansion && mappedText == null) {
                 val text = when (kind) {
                     GameKind.CRESTFALL -> CRESTFALL_ROM_TEXT
@@ -509,12 +523,27 @@ class TelemetrySampler {
      * table when the ROM has it there, else the vanilla table found by its shape. */
     private fun itemTable(reader: MemoryReader): ItemDescTable? {
         if (kind.isGen1 || kind.isGen2 || kind.isDsGame || kind.isPmd || unsupportedHackLabel != null) return null
-        val cfg = if (kind == GameKind.UNBOUND) nativeCfg ?: NATIVE_UNBOUND_WITH_DEX else nativeCfg
+        // A translation that moved gItems ([SeCaVaGba.applyOverrides]): its descriptions where its build put them.
+        val cfg = (if (kind == GameKind.UNBOUND) nativeCfg ?: NATIVE_UNBOUND_WITH_DEX else nativeCfg)?.let(SeCaVaGba::applyOverrides)
         val t = cfg?.itemDescs
         if (t != null && RomItemText.matchesRom(reader, t)) return t
         if (cfg != null && t == null) return null
         val size = runCatching { EmulatorCore.current.romSize() }.getOrDefault(0L)
         return RomItemText.findVanillaItems(reader, size)
+    }
+
+    /**
+     * SeCaVa's Spanish translation running ([SeCaVaGba.active]): its names read from the ROM once, over the English
+     * hack's (read here, before the translation's code is in place), and the companion in Spanish.
+     */
+    private fun useSeCaVaText(reader: MemoryReader) {
+        if (SeCaVaGba.text == null) {
+            val size = runCatching { EmulatorCore.current.romSize() }.getOrDefault(0L)
+            SeCaVaGba.readText(reader, size, activeSpeciesNames, activeMoveData, activeItemNames, activeMapSecData)
+        }
+        if (SeCaVaGba.text == null) return
+        romGameCode = SECAVA_ES_TEXT
+        romLanguage = 'S'
     }
 
     private fun detect(reader: MemoryReader) {
@@ -525,6 +554,7 @@ class TelemetrySampler {
         val code = runCatching { EmulatorCore.current.romCode() }.getOrNull().orEmpty()
         val size = runCatching { EmulatorCore.current.romSize() }.getOrDefault(0L)
         romSha1 = null
+        SeCaVaGba.clear()
         retailEngine = null
         fireRedEngine =code.startsWith("BPR") || code.startsWith("BPG")
 
@@ -759,6 +789,8 @@ class TelemetrySampler {
                 // Epsilon Emerald: a gcc pokeemerald on Emerald's ids with an expansion battle engine (EpsilonEmerald).
                 EpsilonEmerald.V1_0_0_SHA1 -> { kind = GameKind.EMERALD; nativeCfg = NATIVE_EPSILON_EMERALD }
                 EpsilonEmerald.V1_0_3_SHA1 -> { kind = GameKind.EMERALD; nativeCfg = NATIVE_EPSILON_EMERALD_V1_0_3 }
+                // Hyper Emerald (Lost Artifacts v5.7 + QoL v2.0): retail Emerald edited in place, its tables read from the ROM.
+                HyperEmerald.V2_0_SHA1 -> { kind = GameKind.EMERALD; nativeCfg = NATIVE_HYPER_EMERALD }
                 else -> {
                     kind = GameKind.EMERALD
                     unsupportedRom(reader, code, size, hash, "unrecognized Emerald-based ROM hack " +
@@ -886,9 +918,14 @@ class TelemetrySampler {
     /** No DEX tab, and no HERE / NEXT BOSS guide pages, unless the config's
      * tables are really where it expects them in this ROM. */
     private fun withCheckedTables(reader: MemoryReader, cfg: NativeConfig): NativeConfig {
-        val checked = cfg.pokedex?.takeIf { !pokedexMatchesRom(reader, it) }?.let { cfg.copy(pokedex = null) } ?: cfg
+        // SeCaVa's translations name the probe entry's category and trainer in Spanish: their descriptor proves the tables.
+        // The tables are checked where the translation's build has them (the setter moves them the same way); the config
+        // itself stays the one detect() picked (some builds' tables go by identity).
+        val translated = SeCaVaGba.active != null
+        val moved = SeCaVaGba.applyOverrides(cfg)
+        val checked = moved.pokedex?.takeIf { !pokedexMatchesRom(reader, it, byName = !translated) }?.let { cfg.copy(pokedex = null) } ?: cfg
         // A randomized retail ROM may rename its trainers (BROCK as "Leo"): the probe trainer's name is no test there.
-        return checked.guideTables?.takeIf { !guideTablesMatchRom(reader, it, byName = randomizedRom == null) }
+        return moved.guideTables?.takeIf { !guideTablesMatchRom(reader, it, byName = randomizedRom == null && !translated) }
             ?.let { checked.copy(guideTables = null, enemyParty = 0) } ?: checked
     }
 
@@ -1461,6 +1498,8 @@ class TelemetrySampler {
 
         // Pokémon Epsilon Emerald (pokemerrp; BPEE, 32 MB, closed): NATIVE_EPSILON_EMERALD (EpsilonEmerald).
         const val EPSILON_EMERALD_V1_0_0_SHA1 = "8decf0571ba3f17d31c76168346e240a14e248ce"
+        // Pokémon Hyper Emerald: Lost Artifacts v5.7 bugfix 2 with Nn-Exe's QoL patch v2.0 (NATIVE_HYPER_EMERALD, HyperEmerald).
+        const val HYPER_EMERALD_V2_0_SHA1 = "fb949e029125f05960bbf14cd244165f56830d6a"
         // v1.0.3 (the author's BPS over retail Emerald): NATIVE_EPSILON_EMERALD_V1_0_3.
         const val EPSILON_EMERALD_V1_0_3_SHA1 = "fec5d3190cf396fa21d4bed815f088289501a78d"
 
@@ -1690,7 +1729,7 @@ class TelemetrySampler {
             RECHARGED_YELLOW_V1_9_7_SHA1,
             RECHARGED_EMERALD_V2_2_5_SHA1, RECHARGED_EMERALD_V2_2_8_SHA1, RECHARGED_EMERALD_REBALANCED_V2_2_8_SHA1,
             ModernEmerald.V3_6_SHA1,
-            EpsilonEmerald.V1_0_0_SHA1, EpsilonEmerald.V1_0_3_SHA1,
+            EpsilonEmerald.V1_0_0_SHA1, EpsilonEmerald.V1_0_3_SHA1, HYPER_EMERALD_V2_0_SHA1,
             MARIOMON_V1_2_1_SHA1, MARIOMON_V1_2_2_SHA1, MARIOMON_V1_3_SHA1, MARIOMON_V1_5_1_Anniversary_SHA1,
             MARIOMON_V1_5_2_Anniversary_SHA1,
             GS_CHRONICLES_V2_7_6_SHA1,
@@ -1718,7 +1757,7 @@ private const val GUESS_SAMPLES = 600
 private val GPIO_HOLE_START = 0x080000C4L
 private const val GPIO_HOLE_SIZE = 6
 
-private fun sha1HexChunked(reader: MemoryReader, baseAddr: Long, size: Long): String {
+private fun sha1HexChunked(reader: MemoryReader, baseAddr: Long, size: Long, seen: ((ByteArray, Long) -> Unit)? = null): String {
     val chunkSize = 1 shl 20 // 1 MB - comfortably under pkReadBytes' 16 MB cap
     val digest = Sha1()
     var off = 0L
@@ -1730,6 +1769,7 @@ private fun sha1HexChunked(reader: MemoryReader, baseAddr: Long, size: Long): St
             val holeEnd = minOf(len.toLong(), holeStart + GPIO_HOLE_SIZE)
             for (i in holeStart until holeEnd) chunk[i.toInt()] = 0
         }
+        seen?.invoke(chunk, off)
         digest.update(chunk)
         off += len
     }

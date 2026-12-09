@@ -490,6 +490,9 @@ struct pd_game {
     const struct pd_game_entry* entry;
     const struct pd_randomized* randomized; // retail as a randomizer left it (pd_randomized.c), NULL = not
     char language; // the ROM header's language letter ('E', 'J', ...)
+    // One of SeCaVa's Spanish translations (pd_secava.c): its trainers and Pokédex categories are in Spanish, so the
+    // tables' English probe names can't prove them (the descriptor already did).
+    bool secava;
 };
 
 // The ROMs whose shiny check is known (pd_shiny_gen.c, from ShinyOdds.kt), NULL-terminated.

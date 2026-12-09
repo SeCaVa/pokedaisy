@@ -1,6 +1,7 @@
 # Release de SeCaVa's PokeDaisy: al subir una etiqueta v<versionName> (por ejemplo v1.7.0.1), compila el APK
 # firmado con la clave del fork (secretos KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD) para arm64 y
-# ARM de 32 bits, sin juegos de 3DS, y deja una release en BORRADOR con el APK. SeCaVa la revisa y la publica.
+# ARM de 32 bits, sin juegos de 3DS, y deja una release en BORRADOR con el APK; luego compila la app de 3DS
+# (pokedaisy.cia con su QR y pokedaisy.3dsx, por 3ds.yml) y la añade a ese borrador. SeCaVa la revisa y la publica.
 # La release.yml del PokeDaisy original queda solo para lanzarla a mano (necesita secretos y servidores que el fork
 # no tiene).
 name: Release (SeCaVa)
@@ -112,3 +113,13 @@ jobs:
           name: SeCaVa's PokeDaisy ${{ steps.v.outputs.version }}
           draft: true
           files: dist/SeCaVas-PokeDaisy-${{ steps.v.outputs.version }}.apk
+
+  n3ds:
+    name: App de 3DS (CIA y 3dsx) en el borrador
+    needs: apk
+    permissions:
+      contents: write
+    uses: ./.github/workflows/3ds.yml
+    with:
+      tag: ${{ github.ref_name }}
+      upload_3dsx: true

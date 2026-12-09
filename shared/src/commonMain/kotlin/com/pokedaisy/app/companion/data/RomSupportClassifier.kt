@@ -77,6 +77,8 @@ object RomSupportClassifier {
         if (code == PmdRed.EU_CODE) return PmdRed.enabled && PmdRed.known(reader.sha1(), europe = true)
         if (code != "BPRE" && code != "BPEE") return false
         val sha1 = reader.sha1()
+        // SeCaVa's Spanish translation of a supported hack ([SeCaVaGba]): runs as that hack, a blocked one too (his call).
+        if (size > 0x1000000L) SeCaVaGba.descriptorOfFile(sha1, size, readAt)?.let { return it.baseSha1 in TelemetrySampler.SUPPORTED_HACK_SHA1S }
         if (BlockedGames.forSha1(sha1) != null) return false
         if (sha1 in TelemetrySampler.SUPPORTED_HACK_SHA1S) return true
         if (size > 0x1000000L) return false
