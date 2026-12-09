@@ -39,6 +39,10 @@ object WhatsNew {
     val RELEASES: List<Notes> by lazy {
         listOf(
             hotfix(
+                "1.7.0.4", NOTES_1_7_0,
+                "1.7.0.4 SeCaVa's PokeDaisy: same as 1.7.0.3, with the 3DS build fixed (APK, CIA and 3DSX).",
+            ),
+            hotfix(
                 "1.7.0.3", NOTES_1_7_0,
                 "1.7.0.3 SeCaVa's PokeDaisy: reads SeCaVa's Spanish GBA translations, on Android and 3DS.",
             ),
