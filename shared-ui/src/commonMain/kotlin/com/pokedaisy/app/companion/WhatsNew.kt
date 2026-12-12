@@ -40,7 +40,7 @@ object WhatsNew {
         listOf(
             hotfix(
                 "1.7.0.5", NOTES_1_7_0,
-                "1.7.0.5 SeCaVa's PokeDaisy: reads Unbound 1.37 and Hyper Emerald 0.57 (SeCaVa's Spanish translations).",
+                "1.7.0.5 SeCaVa's PokeDaisy: reads Unbound 1.36 and 1.37 and Hyper Emerald 0.57 (SeCaVa's Spanish translations).",
             ),
             hotfix(
                 "1.7.0.4", NOTES_1_7_0,
