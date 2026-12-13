@@ -39,6 +39,10 @@ object WhatsNew {
     val RELEASES: List<Notes> by lazy {
         listOf(
             hotfix(
+                "1.7.0.6", NOTES_1_7_0,
+                "1.7.0.6 SeCaVa's PokeDaisy: Boundless Black 2 v0.75 / en-v0.75, whose randomizer also shuffles the newer abilities (Gen 8 and 9).",
+            ),
+            hotfix(
                 "1.7.0.5", NOTES_1_7_0,
                 "1.7.0.5 SeCaVa's PokeDaisy: reads Unbound 1.36 and 1.37 and Hyper Emerald 0.57 (SeCaVa's Spanish translations).",
             ),

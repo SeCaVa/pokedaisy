@@ -80,6 +80,8 @@ object BoundlessBlack2 {
         val randomizerClasses: Int = -1,
         val randomizerMoves: Int = -1,
         val randomizerAbilities: Int = -1,
+        /** [randomizerAbilities]' size: 32 (randomizer version 1) or 64 (version 2, 9-bit abilities, v0.75 on). */
+        val randomizerAbilityBytes: Int = RANDOMIZER_ABILITIES,
         /** How many records [newMachines] has: 25 (TM96 .. HM06), 31 on the Definitive Edition base (format 3). */
         val newMachineCount: Int = NEW_MACHINE_COUNT,
     ) {
@@ -129,6 +131,7 @@ object BoundlessBlack2 {
     const val RANDOMIZER_CLASSES = 543
     const val RANDOMIZER_MOVES = 115
     const val RANDOMIZER_ABILITIES = 32
+    const val RANDOMIZER_ABILITIES_2 = 64
     /** The largest ARM9 [buildOf] reads (the translation's is about 0xCC000 bytes). */
     private const val MAX_ARM9 = 0x200000
 
@@ -156,12 +159,16 @@ object BoundlessBlack2 {
         val version = asciiString(arm9, at + 0x30, 16).trimEnd('\u0000', ' ')
         // Format 2: +0x40 the randomizer's version (1: the one BoundlessRandomizer follows), +0x44 its species classes,
         // +0x48 its moves, +0x4C its abilities; another version leaves the companion showing the cart as it is.
-        val rnd = if (format >= 2L && u32le(arm9, at + 0x40) == 1L) IntArray(3) { u32le(arm9, at + 0x44 + it * 4).toInt() }
-            .takeIf { inArm9(it[0], RANDOMIZER_CLASSES) && inArm9(it[1], RANDOMIZER_MOVES) && inArm9(it[2], RANDOMIZER_ABILITIES) }
+        // Version 2 (v0.75 on): the same, with 9-bit abilities (a 64-byte table instead of 32).
+        val rndVersion = if (format >= 2L) u32le(arm9, at + 0x40) else 0L
+        val abilityBytes = if (rndVersion == 2L) RANDOMIZER_ABILITIES_2 else RANDOMIZER_ABILITIES
+        val rnd = if (rndVersion == 1L || rndVersion == 2L) IntArray(3) { u32le(arm9, at + 0x44 + it * 4).toInt() }
+            .takeIf { inArm9(it[0], RANDOMIZER_CLASSES) && inArm9(it[1], RANDOMIZER_MOVES) && inArm9(it[2], abilityBytes) }
             else null
         return Build("ES v$version", "", crc, chart = chart, newSpecies = species, itemIconGaps = gaps,
             itemIconGapCount = gapCount, newMachines = machines, itcmInArm9 = itcm, ramShift = ramShift,
             randomizerClasses = rnd?.get(0) ?: -1, randomizerMoves = rnd?.get(1) ?: -1, randomizerAbilities = rnd?.get(2) ?: -1,
+            randomizerAbilityBytes = abilityBytes,
             newMachineCount = machineCount)
     }
 

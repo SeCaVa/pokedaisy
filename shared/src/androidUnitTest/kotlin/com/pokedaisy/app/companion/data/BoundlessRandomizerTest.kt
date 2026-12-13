@@ -23,6 +23,19 @@ class BoundlessRandomizerTest {
     /** Tables where every move and ability may come out and every species is class 1. */
     private val open = BoundlessRandomizer.Tables(ByteArray(543) { 0x11 }, ByteArray(115) { -1 }, ByteArray(32) { -1 })
 
+    /** Randomizer version 2 (v0.75 on): a 64-byte ability table, 9-bit ids (the hack's abilities 256-413 too). The values
+     * come from the game's C (aleatorizador/src/nucleo.c hab_f) with every ability allowed. */
+    @Test
+    fun abilitiesWith9Bits() {
+        val wide = BoundlessRandomizer.Tables(ByteArray(543) { 0x11 }, ByteArray(115) { -1 }, ByteArray(64) { -1 })
+        assertEquals(307, BoundlessRandomizer.ability(wide, 0x2468ACE, 298, 859 * 8))
+        assertEquals(261, BoundlessRandomizer.ability(wide, 0x2468ACE, 1, 8))
+        assertEquals(27, BoundlessRandomizer.ability(wide, 12345, 413, 1010 * 8))
+        val all = (0 until 512).map { BoundlessRandomizer.ability(wide, 99, it, 77) }
+        assertEquals(512, all.toSet().size)
+        assertEquals(298, BoundlessRandomizer.ability(open, 0x2468ACE, 298, 859 * 8))   // version 1 leaves ids over 255
+    }
+
     @Test
     fun offOrNoTablesChangesNothing() {
         BoundlessRandomizer.update(vars(0x01, 0, on = false, seed = 1234, options2 = 0x607))
