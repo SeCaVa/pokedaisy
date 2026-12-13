@@ -1065,7 +1065,7 @@ object NdsArt {
         val randomizer = BoundlessRandomizer.Tables(
             part(build.randomizerClasses, b.RANDOMIZER_CLASSES) ?: ByteArray(0),
             part(build.randomizerMoves, b.RANDOMIZER_MOVES) ?: ByteArray(0),
-            part(build.randomizerAbilities, b.RANDOMIZER_ABILITIES) ?: ByteArray(0),
+            part(build.randomizerAbilities, build.randomizerAbilityBytes) ?: ByteArray(0),
         ).takeIf { it.classes.isNotEmpty() && it.moveOk.isNotEmpty() && it.abilityOk.isNotEmpty() }
         BoundlessBlack2.Data(build, tables, national, newMachines, zonePlaces, townPlaces, townZones, flySpots, itcm, randomizer)
     }

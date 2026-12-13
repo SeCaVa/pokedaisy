@@ -120,13 +120,16 @@ object BoundlessRandomizer {
         return x
     }
 
-    /** hab_f: ability [a] under key [key] (species x 8 + form). */
+    /** hab_f: ability [a] under key [key] (species x 8 + form). Randomizer version 2 (v0.75 on, a 64-byte table) shuffles
+     * the whole 9-bit id (the hack's abilities 256-413); version 1 only ids up to 255. */
     internal fun ability(t: Tables, seed: Int, a: Int, key: Int): Int {
-        if (a < 0 || a > 255 || !bit(t.abilityOk, a)) return a
+        val wide = t.abilityOk.size >= 64
+        val limit = if (wide) 512 else 256
+        if (a < 0 || a >= limit || !bit(t.abilityOk, a)) return a
         val sd = seed xor (key * 0x297A2D39) xor 0x4AB1
         var x = a
         var guard = 0
-        do { x = permBits(x, sd, 4); if (++guard > 4096) return a } while (!bit(t.abilityOk, x))
+        do { x = permBits(x, sd, if (wide) 5 else 4); if (++guard > 4096) return a } while (x >= limit || !bit(t.abilityOk, x))
         return x
     }
 
