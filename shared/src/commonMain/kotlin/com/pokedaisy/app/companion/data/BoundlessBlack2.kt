@@ -20,7 +20,8 @@ import okio.Path
  *   National Dex number, its top 2 the party icon's palette (retail's species keep retail's byte table);
  * - [Build.itemIconGaps]: the item ids past retail's last (638) with no icon of their own, sorted; the others' icons follow
  *   retail's in `/a/0/2/5` as (graphics, palette) pairs from member [NEW_ITEM_ICONS], after two for items 534 and 535;
- * - [Build.newMachines]: 6-byte records (item u16, move u16, number, flags) for the machines past TM95.
+ * - [Build.newMachines]: records of [Build.newMachineSize] bytes (item u16, move u16, then the machine's number) for the
+ *   machines past TM95: 6 bytes up to hack v1.0.10, 8 from v1.1.0 (TM96 .. TM199 and HM07).
  * Its DEX is a National Dex of 1,025 (the added species 650 .. 1025: [speciesOf] / [nationalOf]), their pages from the
  * cart ([categoryLine] & co.) and their seen / caught bits from a block of its own ([Build.dexData]); its Town Map one
  * map 512 wide, Unova and Johto ([TOWN_MAP_PICTURE]). Its save is 1 MB (Black 2's is 512 KB) and a retail Black 2 save is
@@ -53,7 +54,7 @@ object BoundlessBlack2 {
     const val NEW_ITEM_ICONS = 0x401
     const val NEW_MACHINE_COUNT = 25
     /** The most machines past TM95 a descriptor may give (the Definitive Edition has 31: up to TM125). */
-    const val MAX_NEW_MACHINES = 64
+    const val MAX_NEW_MACHINES = 128   // 105 on hack v1.1.0 (TM96 .. TM199 and HM07)
 
     /**
      * One build's code: its ARM9 by CRC32 ([arm9Crc]: the [SIG_ARM9_SIZE] bytes at [SIG_ARM9_OFFSET]), where its added
@@ -84,6 +85,8 @@ object BoundlessBlack2 {
         val randomizerAbilityBytes: Int = RANDOMIZER_ABILITIES,
         /** How many records [newMachines] has: 25 (TM96 .. HM06), 31 on the Definitive Edition base (format 3). */
         val newMachineCount: Int = NEW_MACHINE_COUNT,
+        /** Each [newMachines] record's size: 6, or 8 on hack v1.1.0 (format 4). */
+        val newMachineSize: Int = 6,
     ) {
         /** "B2DEXEXT" as the game loaded its block: [dexData] - 0x100 ([Gen5ExtraDex]). Another copy 0x80 before the
          * bits is written only by its save code, so it's missing until the player saves in a session (both builds,
@@ -142,19 +145,22 @@ object BoundlessBlack2 {
      */
     fun fromDescriptor(arm9: ByteArray, at: Int, crc: Long): Build? {
         val format = if (at >= 0 && at + DESCRIPTOR_SIZE <= arm9.size) u32le(arm9, at + 0x10) else 0L
-        if (format != 1L && (format !in 2L..3L || at + DESCRIPTOR_SIZE_2 > arm9.size)) return null
+        if (format != 1L && (format !in 2L..4L || at + DESCRIPTOR_SIZE_2 > arm9.size)) return null
         val f = IntArray(7) { u32le(arm9, at + 0x14 + it * 4).toInt() }
         val (chart, species, gaps, gapCount, machines) = f
         val itcm = f[5]
         val ramShift = f[6].toLong()
         val inArm9 = { o: Int, n: Int -> o >= 0 && o + n <= arm9.size }
         // Format 3 (v0.72 on, the Definitive Edition base): +0x50 how many machines past TM95 ([NEW_MACHINE_COUNT] if 0).
-        val machineCount = if (format == 3L) u32le(arm9, at + 0x50).toInt().takeIf { it != 0 } ?: NEW_MACHINE_COUNT
+        val machineCount = if (format >= 3L) u32le(arm9, at + 0x50).toInt().takeIf { it != 0 } ?: NEW_MACHINE_COUNT
             else NEW_MACHINE_COUNT
         if (machineCount !in 1..MAX_NEW_MACHINES) return null
+        // Format 4 (v0.76 on, hack v1.1.0): +0x54 each machine record's size (8 there; 6 before).
+        val machineSize = if (format >= 4L) u32le(arm9, at + 0x54).toInt() else 6
+        if (machineSize != 6 && machineSize != 8) return null
         if (!inArm9(chart, CHART_TYPES * CHART_TYPES) || !inArm9(species, NEW_SPECIES_COUNT * 2) ||
             gapCount !in 1..(LAST_ITEM - LAST_RETAIL_ITEM) || !inArm9(gaps, gapCount * 2) ||
-            !inArm9(machines, machineCount * 6) || !inArm9(itcm + (ITCM_KEEP_ADDR - 0x01FF8000), ITCM_KEEP_LEN) ||
+            !inArm9(machines, machineCount * machineSize) || !inArm9(itcm + (ITCM_KEEP_ADDR - 0x01FF8000), ITCM_KEEP_LEN) ||
             ramShift !in -0x10000L..0x10000L) return null
         val version = asciiString(arm9, at + 0x30, 16).trimEnd('\u0000', ' ')
         // Format 2: +0x40 the randomizer's version (1: the one BoundlessRandomizer follows), +0x44 its species classes,
@@ -169,7 +175,7 @@ object BoundlessBlack2 {
             itemIconGapCount = gapCount, newMachines = machines, itcmInArm9 = itcm, ramShift = ramShift,
             randomizerClasses = rnd?.get(0) ?: -1, randomizerMoves = rnd?.get(1) ?: -1, randomizerAbilities = rnd?.get(2) ?: -1,
             randomizerAbilityBytes = abilityBytes,
-            newMachineCount = machineCount)
+            newMachineCount = machineCount, newMachineSize = machineSize)
     }
 
     /** The build [read] (cart offset, length) is, or null for anything else: only the Spanish translation ([BUILDS]). */

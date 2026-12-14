@@ -499,11 +499,22 @@ class BoundlessBlack2Test {
         assertEquals(31, BoundlessBlack2.fromDescriptor(arm9, at, 0x1234L)!!.newMachineCount)
         arm9[at + 0x50] = 0
         assertEquals(BoundlessBlack2.NEW_MACHINE_COUNT, BoundlessBlack2.fromDescriptor(arm9, at, 0x1234L)!!.newMachineCount)
-        arm9[at + 0x50] = 0x7F
+        arm9[at + 0x50] = 0xFF.toByte()
         assertNull(BoundlessBlack2.fromDescriptor(arm9, at, 0x1234L))
         arm9[at + 0x50] = 0
-        // An unknown format (1, 2 and 3 are read) or an offset past the ARM9 is no build.
+        assertEquals(6, BoundlessBlack2.fromDescriptor(arm9, at, 0x1234L)!!.newMachineSize)
+        // Format 4 (v0.76 on, hack v1.1.0): +0x54 each machine record's size (105 records of 8 bytes, up to TM199).
         arm9[at + 0x10] = 4
+        arm9[at + 0x50] = 105
+        arm9[at + 0x54] = 8
+        val b4 = BoundlessBlack2.fromDescriptor(arm9, at, 0x1234L)!!
+        assertEquals(105 to 8, b4.newMachineCount to b4.newMachineSize)
+        arm9[at + 0x54] = 7
+        assertNull(BoundlessBlack2.fromDescriptor(arm9, at, 0x1234L))
+        arm9[at + 0x54] = 0
+        arm9[at + 0x50] = 0
+        // An unknown format (1 to 4 are read) or an offset past the ARM9 is no build.
+        arm9[at + 0x10] = 5
         assertNull(BoundlessBlack2.fromDescriptor(arm9, at, 0x1234L))
         arm9[at + 0x10] = 1
         for (k in 0..3) arm9[at + 0x14 + k] = 0x7F
